@@ -82,3 +82,6 @@ crashlytics-build.properties
 
 # Unity/Mono crash dumps
 mono_crash.*.json
+
+# Unity 6 build tool temp files
+.utmp/

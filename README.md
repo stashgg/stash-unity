@@ -20,7 +20,9 @@ This README covers what is specific to Unity: installing the packages, the C# AP
 
 - Unity 2022.3 LTS or newer
 - iOS 15.0+
-- Android API 21+, compileSdk 34+
+- Android API 21+ (24+ on Unity 2022.3, see [Troubleshooting](TROUBLESHOOTING.md#android-gradle-fails-in-mergeextdexrelease-with-stackoverflowerror-on-unity-20223)), compileSdk 34+
+
+Games built with Xcode 27 run on iOS 27 only from Unity 2022.3.72f1 or 6000.0.68f1 on, the first versions with Apple's required UIScene lifecycle ([Troubleshooting](TROUBLESHOOTING.md#ios-app-closes-at-launch-on-ios-27)). The sample project in this repository uses Unity 6000.0; the packages still support 2022.3.
 
 ## Installation
 
