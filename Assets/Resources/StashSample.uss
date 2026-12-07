@@ -1,5 +1,5 @@
 /* Stash sample: settings-style tabbed UI mirroring the stash-native sample apps.
-   Units: the controller scales the panel so 1 unit = 1/390 of the shorter screen side (an iPhone point). */
+   Units: the controller scales the panel so a portrait phone is 390 units wide (an iPhone point); see ApplyScale. */
 
 .app {
     flex-grow: 1;
@@ -73,6 +73,8 @@
 .wide .block { flex-grow: 0; flex-shrink: 0; min-width: 0; }
 .wide .block { padding: 0 8px; }
 .wide .full { margin-left: 8px; margin-right: 8px; }
+/* The shop lays out its own grid: its scroll content stays a column, so the grid centers on wide screens too */
+.wide .shop-scroll .unity-scroll-view__content-container { flex-direction: column; flex-wrap: nowrap; }
 
 /* Landscape chrome is compact: height is scarce, width is not */
 .wide .toolbar { height: 48px; padding: 0 12px; }

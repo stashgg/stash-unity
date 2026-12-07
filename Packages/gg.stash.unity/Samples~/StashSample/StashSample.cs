@@ -295,8 +295,10 @@ public partial class StashSample : MonoBehaviour
         BuildShop();
 
         // Settings
-        Toggle("lock-landscape", UnityEngine.Screen.orientation == ScreenOrientation.LandscapeLeft, on => ApplyOrientationLock(on ? ScreenOrientation.LandscapeLeft : ScreenOrientation.AutoRotation));
-        Toggle("lock-portrait", UnityEngine.Screen.orientation == ScreenOrientation.Portrait, on => ApplyOrientationLock(on ? ScreenOrientation.Portrait : ScreenOrientation.AutoRotation));
+        // From the lock the sample applied, not Screen.orientation: while rotating freely that reports the current
+        // orientation, which would show a lock that is not set.
+        Toggle("lock-landscape", orientationLock == ScreenOrientation.LandscapeLeft, on => ApplyOrientationLock(on ? ScreenOrientation.LandscapeLeft : ScreenOrientation.AutoRotation));
+        Toggle("lock-portrait", orientationLock == ScreenOrientation.Portrait, on => ApplyOrientationLock(on ? ScreenOrientation.Portrait : ScreenOrientation.AutoRotation));
         root.Q<Label>("sdk-version").text = string.IsNullOrEmpty(StashNative.Instance.SdkVersion) ? "n/a in Editor" : StashNative.Instance.SdkVersion;
 
         // Card options
@@ -340,21 +342,30 @@ public partial class StashSample : MonoBehaviour
         BuildUI();
     }
 
-    // UI scale. One unit is a fraction of the shorter screen side so the layout reads the same on every device:
-    //   phones:  1/390 in portrait (an iPhone point), 1/470 in landscape (height is scarce, so units are ~17% smaller)
-    //   tablets: 1/600 portrait, 1/700 landscape (far more room, so units are smaller still)
-    // Re-applied whenever the screen size changes (rotation, resize). Columns depend on the resulting width in units.
-    private const float PhonePortrait = 390f, PhoneLandscape = 470f, TabletPortrait = 600f, TabletLandscape = 700f;
-    private const float TwoColumnMinWidth = 560f;   // content width in units from which blocks flow into two columns
+    // UI scale. The screen spans a fixed number of units so the layout reads the same on every device:
+    //   phones:  390 x 700 in portrait (an iPhone point), 760 x 470 in landscape (height is scarce, so units are smaller)
+    //   tablets: 600 x 800 portrait, 930 x 700 landscape (far more room, so units are smaller still)
+    // The scale fits both sides, so a screen squarer than a phone (a folded iPhone Duo) gets more width instead of
+    // too little height. Re-applied whenever the screen size changes (rotation, resize, fold). Columns depend on the
+    // resulting width in units.
+    private static readonly Vector2 PhonePortrait = new Vector2(390f, 700f), PhoneLandscape = new Vector2(760f, 470f);
+    private static readonly Vector2 TabletPortrait = new Vector2(600f, 800f), TabletLandscape = new Vector2(930f, 700f);
+    private const float TabletMinShortSide = 3.5f;  // inches; phones top out near 3.1 (a folded iPhone Duo), an iPad mini is 4.6
+    private const float TwoColumnMinWidth = 640f;   // content width in units from which blocks flow into two columns;
+                                                    // above every portrait width, so only landscape gets columns
     private const float ContentGutter = 20f;        // minimum horizontal margin around screen content, in units
     private Vector2Int lastScreen;
 
-    /// <summary>Tablets are squarer than phones (iPad 4:3 to 1.43:1; phones 1.78:1 and up). Aspect only: reported DPI is
-    /// unreliable in the Editor Game view, the Device Simulator and on some Android devices.</summary>
+    /// <summary>Tablets are squarer than phones (iPad 4:3 to 1.43:1; phones 1.78:1 and up) and physically larger. A folded
+    /// iPhone Duo is as square as an iPad but phone-sized, so the short side in inches decides when the DPI is known.
+    /// Without a DPI (some Editor and Android setups report 0) the aspect alone decides.</summary>
     private static bool IsTablet()
     {
-        float aspect = Mathf.Max(UnityEngine.Screen.width, UnityEngine.Screen.height) / (float)Mathf.Min(UnityEngine.Screen.width, UnityEngine.Screen.height);
-        return aspect < 1.6f;
+        int shortSide = Mathf.Min(UnityEngine.Screen.width, UnityEngine.Screen.height);
+        float aspect = Mathf.Max(UnityEngine.Screen.width, UnityEngine.Screen.height) / (float)shortSide;
+        if (aspect >= 1.6f) return false;
+        float dpi = UnityEngine.Screen.dpi;
+        return dpi <= 0f || shortSide / dpi >= TabletMinShortSide;
     }
 
     private void Update()
@@ -373,8 +384,8 @@ public partial class StashSample : MonoBehaviour
         if (panelSettings == null || root == null) return;
         bool landscape = UnityEngine.Screen.width > UnityEngine.Screen.height;
         bool tablet = IsTablet();
-        float reference = tablet ? (landscape ? TabletLandscape : TabletPortrait) : (landscape ? PhoneLandscape : PhonePortrait);
-        float scale = Mathf.Min(UnityEngine.Screen.width, UnityEngine.Screen.height) / reference;
+        Vector2 reference = tablet ? (landscape ? TabletLandscape : TabletPortrait) : (landscape ? PhoneLandscape : PhonePortrait);
+        float scale = Mathf.Min(UnityEngine.Screen.width / reference.x, UnityEngine.Screen.height / reference.y);
         panelSettings.scale = scale;
 
         // Safe area: toolbar and tab bar stay clear of notches, rounded corners and the home indicator.
@@ -393,10 +404,12 @@ public partial class StashSample : MonoBehaviour
         LayoutShop();
 
         // Column widths are set explicitly (percent widths do not resolve inside a ScrollView's content container).
-        float contentWidth = UnityEngine.Screen.width / scale - 2f * gutter;
+        // The content sits inside the safe-area padding of the app and the gutter of the screens.
+        float contentWidth = Mathf.Floor(safe.width / scale - 2f * gutter);
         bool twoColumns = contentWidth >= TwoColumnMinWidth;
         root.EnableInClassList("wide", twoColumns); // grid + compact chrome, see .wide rules in the USS
-        float blockWidth = twoColumns ? Mathf.Floor(contentWidth / 2f) : contentWidth;
+        // One unit of slack so rounding to device pixels never wraps the second column under the first.
+        float blockWidth = twoColumns ? Mathf.Floor((contentWidth - 1f) / 2f) : contentWidth;
         root.Query(className: "block").ForEach(b => b.style.width = blockWidth);
         root.Query(className: "full").ForEach(b => b.style.width = contentWidth);
 
@@ -407,10 +420,13 @@ public partial class StashSample : MonoBehaviour
         chips.style.top = (UnityEngine.Screen.height - safe.yMax) / scale + (twoColumns ? 50f : 58f);
     }
 
+    private ScreenOrientation orientationLock = ScreenOrientation.AutoRotation;
+
     /// <summary>Locks the app to landscape or portrait, or lets it rotate (AutoRotation). The two lock toggles
     /// are exclusive, so turning one on turns the other off.</summary>
     private void ApplyOrientationLock(ScreenOrientation orientation)
     {
+        orientationLock = orientation;
         root.Q<Toggle>("lock-landscape").SetValueWithoutNotify(orientation == ScreenOrientation.LandscapeLeft);
         root.Q<Toggle>("lock-portrait").SetValueWithoutNotify(orientation == ScreenOrientation.Portrait);
         if (orientation != ScreenOrientation.AutoRotation)
