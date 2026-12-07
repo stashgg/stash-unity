@@ -6,9 +6,9 @@ using UnityEngine.UIElements;
 using Stash.Native;
 
 /// <summary>
-/// Stash for Unity sample, mirroring the stash-native sample apps: bottom tabs Test / Shop / Settings / Instances,
-/// option sub-screens, and every SDK callback surfaced as a timestamped chip. The Shop tab (StashSample.Shop.cs)
-/// is a mock in-game store that buys its products through Stash Pay.
+/// Stash for Unity sample, mirroring the stash-native sample apps: bottom tabs Test / Settings / Sample Shop /
+/// Instances, option sub-screens, and every SDK callback surfaced as a timestamped chip. The Sample Shop tab
+/// (StashSample.Shop.cs) is a mock in-game store that buys its products through Stash Pay.
 ///
 /// UI is UI Toolkit (Resources/StashSample.uxml + .uss). This script wires controls to the SDK; the
 /// "Actions" and "Callbacks" regions are the integration reference, the rest is navigation and form plumbing.
@@ -177,7 +177,7 @@ public partial class StashSample : MonoBehaviour
         new Dictionary<Screen, (string, string, Screen?, string, bool)>
     {
         { Screen.Test,           ("screen-test",            "Test",                 null,             null,     false) },
-        { Screen.Shop,           ("screen-shop",            "Shop",                 null,             null,     false) },
+        { Screen.Shop,           ("screen-shop",            "Sample Shop",          null,             null,     false) },
         { Screen.Settings,       ("screen-settings",        "Settings",             null,             null,     false) },
         { Screen.Instances,      ("screen-instances",       "Instances",            null,             "Add",    false) },
         { Screen.CardOptions,    ("screen-card-options",    "Card options",         Screen.Settings,  "Reset",  false) },
@@ -461,15 +461,25 @@ public partial class StashSample : MonoBehaviour
 
     private Instance SelectedInstance => store.instances.Find(i => i.id == store.selectedId);
 
+    // Bundled test instance, the same one every Stash sample ships (values from the stash-native sample's
+    // MainViewModel.java and ViewController.swift). It is a test instance; never put production keys in source.
+    private const string HowlingWoodsName = "Howling Woods";
+    private const string HowlingWoodsAppId = "4fe1c1a4-b136-4187-82f2-61c9983eedf2";
+    private const string HowlingWoodsSecret = "VDBsMm5zRU9weHk5RTZ6X0p2Y3hnLVhrMHVvS21QMG5wYTBJcmhHUHdWTV93Y0dDWVluV0hQd1ZYWHRiYWk2UA==";
+
     private void LoadInstances()
     {
         var json = PlayerPrefs.GetString(PrefsKey, "");
         if (!string.IsNullOrEmpty(json)) store = JsonUtility.FromJson<InstanceStore>(json) ?? new InstanceStore();
-        // First run: seed from the values on the StashLinkGenerator component, if the developer filled them in.
-        if (store.instances.Count == 0 && linkGenerator.AppId != "YOUR_APP_ID" && linkGenerator.IngressApiKey != "YOUR_INGRESS_API_KEY")
+        // First run: the bundled Howling Woods test instance, selected, plus the values on the StashLinkGenerator
+        // component if the developer filled them in.
+        if (store.instances.Count == 0)
         {
-            var seed = new Instance { id = Guid.NewGuid().ToString("N"), name = "Inspector", appId = linkGenerator.AppId, secret = linkGenerator.IngressApiKey, userId = linkGenerator.UserId, production = linkGenerator.Production };
-            store.instances.Add(seed); store.selectedId = seed.id; SaveInstances();
+            var howlingWoods = new Instance { id = Guid.NewGuid().ToString("N"), name = HowlingWoodsName, appId = HowlingWoodsAppId, secret = HowlingWoodsSecret, production = false };
+            store.instances.Add(howlingWoods); store.selectedId = howlingWoods.id;
+            if (linkGenerator.AppId != "YOUR_APP_ID" && linkGenerator.IngressApiKey != "YOUR_INGRESS_API_KEY")
+                store.instances.Add(new Instance { id = Guid.NewGuid().ToString("N"), name = "Inspector", appId = linkGenerator.AppId, secret = linkGenerator.IngressApiKey, userId = linkGenerator.UserId, production = linkGenerator.Production });
+            SaveInstances();
         }
     }
 

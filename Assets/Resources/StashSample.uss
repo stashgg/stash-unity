@@ -264,15 +264,8 @@
 .shop-chip.hidden { display: none; }
 .shop-chip-icon { width: 22px; height: 22px; -unity-background-scale-mode: scale-to-fit; }
 .shop-chip-text { color: white; font-size: 15px; -unity-font-style: bold; margin: 0 0 0 6px; padding: 0; }
-.shop-icon-chip {
-    width: 46px; height: 46px; margin: 0 0 0 8px; padding: 9px;
-    background-color: rgb(19, 16, 31); border-radius: 12px; border-width: 2px; border-color: black;
-}
-.shop-icon-chip:hover { background-color: rgb(40, 34, 60); }
-.shop-icon-chip-image { flex-grow: 1; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: white; }
 .shop-icon--gem { background-image: resource("Shop/gem_icon_128px"); }
 .shop-icon--coin { background-image: resource("Shop/coin_icon_128px"); }
-.shop-icon--settings { background-image: resource("Shop/settings_icon_128px"); }
 
 .shop-scroll { flex-grow: 1; }
 .shop-grid { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; padding-top: 16px; padding-bottom: 48px; }
@@ -338,25 +331,7 @@
 .shop-modal-title { color: white; font-size: 18px; -unity-font-style: bold; letter-spacing: 1.2px; margin: 0; padding: 0; }
 .shop-modal-body { flex-grow: 1; }
 .shop-modal-content { flex-grow: 1; }
-.shop-modal-buttons { flex-direction: row; margin-top: 12px; }
-.shop-modal-buttons > .shop-button { flex-grow: 1; flex-basis: 0; height: 52px; }
-.shop-modal-buttons > .shop-button--red { margin-right: 12px; }
 
-.shop-section-label { color: rgb(90, 64, 48); font-size: 13px; -unity-font-style: bold; letter-spacing: 1px; margin: 8px 0 6px 2px; padding: 0; }
-.shop-option {
-    flex-direction: row; align-items: center; margin-bottom: 8px; padding: 10px 12px;
-    background-color: rgb(255, 246, 224); border-radius: 12px; border-width: 2.5px; border-color: rgb(140, 106, 58);
-}
-.shop-option.selected { background-color: rgb(255, 227, 163); border-color: rgb(185, 122, 18); }
-.shop-option-check {
-    width: 26px; height: 26px; margin-right: 12px; flex-shrink: 0;
-    background-color: rgb(255, 235, 192); border-radius: 6px; border-width: 2px; border-color: rgb(140, 106, 58);
-    -unity-background-scale-mode: scale-to-fit;
-}
-.shop-option.selected .shop-option-check { background-image: resource("Shop/tickV1_icon_128px"); background-color: transparent; border-width: 0; }
-.shop-option-texts { flex-grow: 1; flex-shrink: 1; }
-.shop-option-title { color: rgb(90, 64, 48); font-size: 15px; -unity-font-style: bold; margin: 0; padding: 0; }
-.shop-option-description { color: rgb(139, 110, 80); font-size: 12px; white-space: normal; margin: 2px 0 0 0; padding: 0; }
 
 .shop-result { align-items: center; }
 .shop-result-hero {
