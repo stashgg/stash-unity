@@ -226,11 +226,10 @@ public partial class StashSample
         if (float.IsNaN(area.width) || area.width <= 0f || area.height <= 0f) return;
 
         float scale = panelSettings.scale;
-        float screenW = UnityEngine.Screen.width / scale, screenH = UnityEngine.Screen.height / scale;
-        var safe = UnityEngine.Screen.safeArea;
-        float safeTop = (UnityEngine.Screen.height - safe.yMax) / scale;
+        float screenW = appFrame.width / scale, screenH = appFrame.height / scale; // the app frame, see AppFrame
+        float safeTop = insetTop;
         float width = area.width;
-        bool landscape = UnityEngine.Screen.width > UnityEngine.Screen.height;
+        bool landscape = appFrame.width > appFrame.height;
 
         float cardW, gap, side;
         int columns;
@@ -398,7 +397,7 @@ public partial class StashSample
         shopModal.Clear();
         var frame = new VisualElement(); frame.AddToClassList("shop-modal-frame");
         float scale = panelSettings.scale;
-        float w = UnityEngine.Screen.width / scale, h = UnityEngine.Screen.height / scale;
+        float w = appFrame.width / scale, h = appFrame.height / scale;
         float width = Mathf.Min(w - 48f, 420f);
         float height = Mathf.Min(width / aspect, h - 56f);
         frame.style.width = width;

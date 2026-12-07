@@ -251,6 +251,7 @@ public partial class StashSample : MonoBehaviour
         doc.visualTreeAsset = Resources.Load<VisualTreeAsset>("StashSample");
         root = doc.rootVisualElement;
         root.styleSheets.Add(Resources.Load<StyleSheet>("StashSample"));
+        root.style.backgroundColor = Color.black; // shows around the app frame on a square phone (see AppFrame)
         chips = root.Q("chips");
         ApplyScale();
 
@@ -342,30 +343,54 @@ public partial class StashSample : MonoBehaviour
         BuildUI();
     }
 
-    // UI scale. The screen spans a fixed number of units so the layout reads the same on every device:
+    // UI scale. The app frame spans a fixed number of units so the layout reads the same on every device:
     //   phones:  390 x 700 in portrait (an iPhone point), 760 x 470 in landscape (height is scarce, so units are smaller)
     //   tablets: 600 x 800 portrait, 930 x 700 landscape (far more room, so units are smaller still)
-    // The scale fits both sides, so a screen squarer than a phone (a folded iPhone Duo) gets more width instead of
-    // too little height. Re-applied whenever the screen size changes (rotation, resize, fold). Columns depend on the
+    // The scale fits both sides, so a tablet squarer than an iPad (a foldable's inner screen) gets more width instead
+    // of too little height. Re-applied whenever the screen size changes (rotation, resize, fold). Columns depend on the
     // resulting width in units.
     private static readonly Vector2 PhonePortrait = new Vector2(390f, 700f), PhoneLandscape = new Vector2(760f, 470f);
     private static readonly Vector2 TabletPortrait = new Vector2(600f, 800f), TabletLandscape = new Vector2(930f, 700f);
-    private const float TabletMinShortSide = 3.5f;  // inches; phones top out near 3.1 (a folded iPhone Duo), an iPad mini is 4.6
+    private static readonly Vector2 PhoneFrame = new Vector2(390f, 844f); // shape of the frame on a square phone (iPhone, portrait)
+    private const float PhoneMinAspect = 1.6f;      // long / short side; phones are 1.78 and up, tablets 4:3 to 1.6
+    private const float TabletMinShortSide = 3.5f;  // inches; a folded iPhone Duo is 3.1, an iPad mini 4.6
     private const float TwoColumnMinWidth = 640f;   // content width in units from which blocks flow into two columns;
                                                     // above every portrait width, so only landscape gets columns
     private const float ContentGutter = 20f;        // minimum horizontal margin around screen content, in units
     private Vector2Int lastScreen;
 
-    /// <summary>Tablets are squarer than phones (iPad 4:3 to 1.43:1; phones 1.78:1 and up) and physically larger. A folded
-    /// iPhone Duo is as square as an iPad but phone-sized, so the short side in inches decides when the DPI is known.
-    /// Without a DPI (some Editor and Android setups report 0) the aspect alone decides.</summary>
-    private static bool IsTablet()
+    private enum Form { Phone, SquarePhone, Tablet }
+
+    /// <summary>The kind of screen. Screens squarer than a phone are tablets, unless the device is a phone: then it is
+    /// a square phone (the iPhone Duo, folded and unfolded). On iOS the model decides, because the DPI Unity reports
+    /// for a new iPhone can be wrong. Elsewhere the short side in inches decides when the DPI is known; without one
+    /// (some Editor and Android setups report 0) the screen is a tablet.</summary>
+    private static Form ScreenForm()
     {
         int shortSide = Mathf.Min(UnityEngine.Screen.width, UnityEngine.Screen.height);
         float aspect = Mathf.Max(UnityEngine.Screen.width, UnityEngine.Screen.height) / (float)shortSide;
-        if (aspect >= 1.6f) return false;
+        if (aspect >= PhoneMinAspect) return Form.Phone;
+#if UNITY_IOS && !UNITY_EDITOR
+        return SystemInfo.deviceModel.StartsWith("iPhone", StringComparison.Ordinal) ? Form.SquarePhone : Form.Tablet;
+#else
         float dpi = UnityEngine.Screen.dpi;
-        return dpi <= 0f || shortSide / dpi >= TabletMinShortSide;
+        return dpi > 0f && shortSide / dpi < TabletMinShortSide ? Form.SquarePhone : Form.Tablet;
+#endif
+    }
+
+    // The part of the screen the sample draws in, in screen pixels (origin bottom left, like Screen.safeArea).
+    // It is the whole screen, except on a square phone: there the sample keeps the shape of a regular phone,
+    // centered, with black around it, the way iOS letterboxes apps built before the iPhone Duo.
+    private Rect appFrame;
+    private float insetLeft, insetTop, insetRight, insetBottom; // safe-area insets inside the frame, in units
+
+    private static Rect AppFrame(Form form)
+    {
+        float w = UnityEngine.Screen.width, h = UnityEngine.Screen.height;
+        if (form != Form.SquarePhone) return new Rect(0f, 0f, w, h);
+        float ratio = w > h ? PhoneFrame.y / PhoneFrame.x : PhoneFrame.x / PhoneFrame.y; // width / height
+        float fw = Mathf.Round(Mathf.Min(w, h * ratio)), fh = Mathf.Round(Mathf.Min(h, w / ratio));
+        return new Rect(Mathf.Round((w - fw) / 2f), Mathf.Round((h - fh) / 2f), fw, fh);
     }
 
     private void Update()
@@ -382,22 +407,33 @@ public partial class StashSample : MonoBehaviour
     {
         lastScreen = new Vector2Int(UnityEngine.Screen.width, UnityEngine.Screen.height);
         if (panelSettings == null || root == null) return;
-        bool landscape = UnityEngine.Screen.width > UnityEngine.Screen.height;
-        bool tablet = IsTablet();
-        Vector2 reference = tablet ? (landscape ? TabletLandscape : TabletPortrait) : (landscape ? PhoneLandscape : PhonePortrait);
-        float scale = Mathf.Min(UnityEngine.Screen.width / reference.x, UnityEngine.Screen.height / reference.y);
+        var form = ScreenForm();
+        appFrame = AppFrame(form);
+        bool landscape = appFrame.width > appFrame.height;
+        Vector2 reference = form == Form.Tablet ? (landscape ? TabletLandscape : TabletPortrait) : (landscape ? PhoneLandscape : PhonePortrait);
+        float scale = Mathf.Min(appFrame.width / reference.x, appFrame.height / reference.y);
         panelSettings.scale = scale;
 
-        // Safe area: toolbar and tab bar stay clear of notches, rounded corners and the home indicator.
-        // The content itself keeps a comfortable gutter even where the device reports no inset (Editor, flat screens).
-        var safe = UnityEngine.Screen.safeArea;
         var app = root.Q("app");
-        app.style.paddingTop = (UnityEngine.Screen.height - safe.yMax) / scale;
-        app.style.paddingBottom = Mathf.Max(safe.yMin / scale, 8f);
-        app.style.paddingLeft = safe.xMin / scale;
-        app.style.paddingRight = (UnityEngine.Screen.width - safe.xMax) / scale;
+        app.style.position = Position.Absolute;
+        app.style.left = appFrame.xMin / scale;
+        app.style.top = (UnityEngine.Screen.height - appFrame.yMax) / scale;
+        app.style.width = appFrame.width / scale;
+        app.style.height = appFrame.height / scale;
 
-        float gutter = Mathf.Max(ContentGutter, Mathf.Max(safe.xMin, UnityEngine.Screen.width - safe.xMax) / scale);
+        // Safe area: toolbar and tab bar stay clear of notches, rounded corners and the home indicator, where those
+        // reach into the frame. The content keeps a comfortable gutter even where there is no inset (Editor, flat screens).
+        var safe = UnityEngine.Screen.safeArea;
+        insetLeft = Mathf.Max(0f, safe.xMin - appFrame.xMin) / scale;
+        insetRight = Mathf.Max(0f, appFrame.xMax - safe.xMax) / scale;
+        insetBottom = Mathf.Max(0f, safe.yMin - appFrame.yMin) / scale;
+        insetTop = Mathf.Max(0f, appFrame.yMax - safe.yMax) / scale;
+        app.style.paddingTop = insetTop;
+        app.style.paddingBottom = Mathf.Max(insetBottom, 8f);
+        app.style.paddingLeft = insetLeft;
+        app.style.paddingRight = insetRight;
+
+        float gutter = Mathf.Max(ContentGutter, Mathf.Max(insetLeft, insetRight));
         bool shop = current == Screen.Shop; // the shop runs edge to edge and lays itself out
         root.Q("screens").style.paddingLeft = shop ? 0 : gutter;
         root.Q("screens").style.paddingRight = shop ? 0 : gutter;
@@ -405,7 +441,7 @@ public partial class StashSample : MonoBehaviour
 
         // Column widths are set explicitly (percent widths do not resolve inside a ScrollView's content container).
         // The content sits inside the safe-area padding of the app and the gutter of the screens.
-        float contentWidth = Mathf.Floor(safe.width / scale - 2f * gutter);
+        float contentWidth = Mathf.Floor(appFrame.width / scale - insetLeft - insetRight - 2f * gutter);
         bool twoColumns = contentWidth >= TwoColumnMinWidth;
         root.EnableInClassList("wide", twoColumns); // grid + compact chrome, see .wide rules in the USS
         // One unit of slack so rounding to device pixels never wraps the second column under the first.
@@ -417,7 +453,7 @@ public partial class StashSample : MonoBehaviour
         float chipInset = gutter + (twoColumns ? contentWidth / 4f : 0f);
         chips.style.left = chipInset;
         chips.style.right = chipInset;
-        chips.style.top = (UnityEngine.Screen.height - safe.yMax) / scale + (twoColumns ? 50f : 58f);
+        chips.style.top = insetTop + (twoColumns ? 50f : 58f);
     }
 
     private ScreenOrientation orientationLock = ScreenOrientation.AutoRotation;
