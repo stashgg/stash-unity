@@ -246,7 +246,7 @@
     background-color: rgba(255, 241, 181, 0.55); align-items: center; justify-content: center;
 }
 .shop-sun-core { width: 64px; height: 64px; border-radius: 32px; background-color: rgb(255, 216, 107); }
-.shop-hills { position: absolute; left: 0; right: 0; bottom: 0; height: 32%; -unity-background-scale-mode: stretch-to-fill; }
+.shop-hills { position: absolute; left: 0; right: 0; bottom: 0; height: 32%; } /* drawn with Painter2D */
 
 .shop-bar {
     flex-direction: row; align-items: center; flex-shrink: 0;
@@ -254,9 +254,9 @@
     background-color: rgb(31, 27, 46);
     border-bottom-left-radius: 28px; border-bottom-right-radius: 28px;
 }
-.shop-brand { flex-grow: 1; flex-direction: row; align-items: flex-end; }
-.shop-brand-word { color: white; font-size: 22px; -unity-font-style: bold; letter-spacing: 2px; margin: 0; padding: 0; }
-.shop-brand-sub { color: rgb(237, 227, 255); font-size: 10px; -unity-font-style: bold; letter-spacing: 1px; margin: 0 0 4px 8px; padding: 0; }
+.shop-brand { flex-grow: 1; flex-direction: row; align-items: center; }
+/* Stash wordmark, 2000 x 506 */
+.shop-wordmark { width: 111px; height: 28px; background-image: resource("Shop/stash_wordmark"); -unity-background-scale-mode: scale-to-fit; }
 .shop-chip {
     flex-direction: row; align-items: center; height: 46px; margin-left: 8px; padding: 0 10px;
     background-color: rgb(19, 16, 31); border-radius: 12px; border-width: 2px; border-color: black;
@@ -290,12 +290,13 @@
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.53);
 }
 .shop-card-slot-row { flex-grow: 48; flex-basis: 0; flex-direction: row; justify-content: center; align-items: center; padding: 0 6px; }
-.shop-card-slot { padding: 10px; -unity-background-scale-mode: scale-to-fit; } /* square; StashSample.Shop.cs sizes it */
+/* Square item slot (StashSample.Shop.cs sets its size); the icon fills the middle 70% */
+.shop-card-slot { flex-grow: 0; flex-shrink: 0; padding: 0; -unity-background-scale-mode: stretch-to-fill; }
 .shop-slot--purple { background-image: resource("Shop/itemSlot_purple"); }
 .shop-slot--yellow { background-image: resource("Shop/itemSlot_yellow"); }
 .shop-slot--green { background-image: resource("Shop/itemSlot_green"); }
 .shop-slot--red { background-image: resource("Shop/itemSlot_red"); }
-.shop-card-icon { flex-grow: 1; -unity-background-scale-mode: scale-to-fit; }
+.shop-card-icon { position: absolute; left: 15%; top: 15%; width: 70%; height: 70%; -unity-background-scale-mode: scale-to-fit; }
 .shop-card-subhead {
     flex-grow: 12; flex-basis: 0; margin: 0; padding: 0;
     color: rgb(110, 82, 48); font-size: 11px; -unity-font-style: bold;

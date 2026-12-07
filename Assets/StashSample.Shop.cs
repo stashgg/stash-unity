@@ -163,7 +163,7 @@ public partial class StashSample
     #region UI
 
     private VisualElement shopGrid, shopModal;
-    private Texture2D shopSky, shopHills;
+    private Texture2D shopSky;
 
     private void BuildShop()
     {
@@ -174,9 +174,8 @@ public partial class StashSample
         var version = StashNative.Instance.SdkVersion;
         root.Q<Label>("shop-sdk").text = string.IsNullOrEmpty(version) ? "Stash Native SDK (Editor)" : "Stash Native SDK " + version;
         if (shopSky == null) shopSky = MakeSky();
-        if (shopHills == null) shopHills = MakeHills();
         root.Q("screen-shop").style.backgroundImage = new StyleBackground(shopSky);
-        root.Q("shop-hills").style.backgroundImage = new StyleBackground(shopHills);
+        root.Q("shop-hills").generateVisualContent += DrawHills;
         RenderShopBar();
         RenderShopGrid();
     }
@@ -247,7 +246,12 @@ public partial class StashSample
             card.style.width = cardWidth;
             card.style.height = cardHeight;
             var s = card.Q(className: "shop-card-slot");
-            if (s != null) { s.style.width = slot; s.style.height = slot; }
+            if (s != null)
+            {
+                // Fixed square: flex layout must not stretch or squeeze the slot frame.
+                s.style.width = s.style.minWidth = s.style.maxWidth = slot;
+                s.style.height = s.style.minHeight = s.style.maxHeight = slot;
+            }
             card.style.marginRight = (i % columns == columns - 1) ? 0 : spacing;
             card.style.marginBottom = spacing;
             i++;
@@ -275,28 +279,42 @@ public partial class StashSample
         return tex;
     }
 
-    /// <summary>Three rolling hill bands on a transparent sky, pinned to the bottom of the screen.</summary>
-    private static Texture2D MakeHills()
+    /// <summary>Three rolling hill bands across the bottom of the screen, drawn as smooth vector shapes.</summary>
+    private static void DrawHills(MeshGenerationContext ctx)
     {
-        const int w = 512, h = 128;
-        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-        Color far = Hex(0x6FB8B1), mid = Hex(0x7ACB6A), near = Hex(0x55A848), clear = new Color(0, 0, 0, 0);
-        var pixels = new Color[w * h];
-        for (int x = 0; x < w; x++)
+        var rect = ctx.visualElement.contentRect;
+        if (rect.width <= 0f || rect.height <= 0f) return;
+        var p = ctx.painter2D;
+        DrawHill(p, rect, Hex(0x6FB8B1), 0.55f, 0.12f, 6.3f, 0.5f);
+        DrawHill(p, rect, Hex(0x7ACB6A), 0.38f, 0.12f, 5.0f, 2.1f);
+        DrawHill(p, rect, Hex(0x55A848), 0.20f, 0.10f, 7.0f, 4.0f);
+    }
+
+    /// <summary>One hill band: a sine ridge at <paramref name="top"/> (fraction of the height from the bottom), filled
+    /// down to the bottom edge. The ridge is stroked too, so its edge is anti-aliased.</summary>
+    private static void DrawHill(Painter2D p, Rect rect, Color color, float top, float amplitude, float frequency, float phase)
+    {
+        const int steps = 64;
+        var ridge = new Vector2[steps + 1];
+        for (int i = 0; i <= steps; i++)
         {
-            float u = x / (float)(w - 1);
-            float farTop = 0.55f + 0.12f * Mathf.Sin(u * 6.3f + 0.5f);
-            float midTop = 0.38f + 0.12f * Mathf.Sin(u * 5.0f + 2.1f);
-            float nearTop = 0.20f + 0.10f * Mathf.Sin(u * 7.0f + 4.0f);
-            for (int y = 0; y < h; y++)
-            {
-                float v = y / (float)(h - 1); // 0 at the bottom
-                pixels[y * w + x] = v < nearTop ? near : v < midTop ? mid : v < farTop ? far : clear;
-            }
+            float u = i / (float)steps;
+            float v = top + amplitude * Mathf.Sin(u * frequency + phase);
+            ridge[i] = new Vector2(rect.xMin + u * rect.width, rect.yMax - v * rect.height);
         }
-        tex.SetPixels(pixels);
-        tex.Apply();
-        return tex;
+        p.fillColor = color;
+        p.BeginPath();
+        p.MoveTo(new Vector2(rect.xMin, rect.yMax));
+        foreach (var point in ridge) p.LineTo(point);
+        p.LineTo(new Vector2(rect.xMax, rect.yMax));
+        p.ClosePath();
+        p.Fill();
+        p.strokeColor = color;
+        p.lineWidth = 1.5f;
+        p.BeginPath();
+        p.MoveTo(ridge[0]);
+        for (int i = 1; i <= steps; i++) p.LineTo(ridge[i]);
+        p.Stroke();
     }
 
     private static Color Hex(int rgb) => new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
