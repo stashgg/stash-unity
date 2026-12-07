@@ -237,3 +237,143 @@
 
 .unity-scroller { display: none; }
 .hidden { display: none; }
+
+/* ---- Shop tab: mock in-game store (StashSample.Shop.cs). Artwork in Resources/Shop. ---- */
+.shop-active .toolbar { display: none; }
+.shop { -unity-background-scale-mode: stretch-to-fill; background-color: rgb(124, 198, 255); }
+.shop-sun {
+    position: absolute; top: 90px; right: 14%; width: 120px; height: 120px; border-radius: 60px;
+    background-color: rgba(255, 241, 181, 0.55); align-items: center; justify-content: center;
+}
+.shop-sun-core { width: 64px; height: 64px; border-radius: 32px; background-color: rgb(255, 216, 107); }
+.shop-hills { position: absolute; left: 0; right: 0; bottom: 0; height: 32%; } /* drawn with Painter2D */
+
+.shop-bar {
+    flex-direction: row; align-items: center; flex-shrink: 0;
+    padding: 8px 16px 12px 16px;
+    background-color: rgb(31, 27, 46);
+    border-bottom-left-radius: 28px; border-bottom-right-radius: 28px;
+}
+.shop-brand { flex-grow: 1; flex-direction: row; align-items: center; }
+/* Stash wordmark, 2000 x 506 */
+.shop-wordmark { width: 111px; height: 28px; background-image: resource("Shop/stash_wordmark"); -unity-background-scale-mode: scale-to-fit; }
+.shop-chip {
+    flex-direction: row; align-items: center; height: 46px; margin-left: 8px; padding: 0 10px;
+    background-color: rgb(19, 16, 31); border-radius: 12px; border-width: 2px; border-color: black;
+}
+.shop-chip.hidden { display: none; }
+.shop-chip-icon { width: 22px; height: 22px; -unity-background-scale-mode: scale-to-fit; }
+.shop-chip-text { color: white; font-size: 15px; -unity-font-style: bold; margin: 0 0 0 6px; padding: 0; }
+.shop-icon-chip {
+    width: 46px; height: 46px; margin: 0 0 0 8px; padding: 9px;
+    background-color: rgb(19, 16, 31); border-radius: 12px; border-width: 2px; border-color: black;
+}
+.shop-icon-chip:hover { background-color: rgb(40, 34, 60); }
+.shop-icon-chip-image { flex-grow: 1; -unity-background-scale-mode: scale-to-fit; -unity-background-image-tint-color: white; }
+.shop-icon--gem { background-image: resource("Shop/gem_icon_128px"); }
+.shop-icon--coin { background-image: resource("Shop/coin_icon_128px"); }
+.shop-icon--settings { background-image: resource("Shop/settings_icon_128px"); }
+
+.shop-scroll { flex-grow: 1; }
+.shop-grid { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; padding-top: 16px; padding-bottom: 48px; }
+
+.shop-card { padding: 18px 14px 16px 14px; -unity-background-scale-mode: stretch-to-fill; }
+.shop-card.disabled { opacity: 0.6; }
+.shop-card--purple { background-image: resource("Shop/card_purple"); }
+.shop-card--yellow { background-image: resource("Shop/card_yellow"); }
+.shop-card--green { background-image: resource("Shop/card_green"); }
+.shop-card--red { background-image: resource("Shop/card_red"); }
+.shop-card-name {
+    flex-grow: 20; flex-basis: 0; margin: 0 0 6px 0; padding: 0;
+    color: white; font-size: 15px; -unity-font-style: bold; letter-spacing: 0.3px;
+    -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.53);
+}
+.shop-card-slot-row { flex-grow: 48; flex-basis: 0; flex-direction: row; justify-content: center; align-items: center; padding: 0 6px; }
+/* Square item slot (StashSample.Shop.cs sets its size); the icon fills the middle 70% */
+.shop-card-slot { flex-grow: 0; flex-shrink: 0; padding: 0; -unity-background-scale-mode: stretch-to-fill; }
+.shop-slot--purple { background-image: resource("Shop/itemSlot_purple"); }
+.shop-slot--yellow { background-image: resource("Shop/itemSlot_yellow"); }
+.shop-slot--green { background-image: resource("Shop/itemSlot_green"); }
+.shop-slot--red { background-image: resource("Shop/itemSlot_red"); }
+.shop-card-icon { position: absolute; left: 15%; top: 15%; width: 70%; height: 70%; -unity-background-scale-mode: scale-to-fit; }
+.shop-card-subhead {
+    flex-grow: 12; flex-basis: 0; margin: 0; padding: 0;
+    color: rgb(110, 82, 48); font-size: 11px; -unity-font-style: bold;
+    -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Game buttons: the artwork stretched behind bold labels */
+.unity-button.shop-button {
+    height: 44px; margin: 2px 0 0 0; padding: 0;
+    border-width: 0; border-radius: 0; background-color: transparent;
+    -unity-background-scale-mode: stretch-to-fill;
+    font-size: 16px; -unity-font-style: bold; -unity-text-align: middle-center;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+.shop-card .unity-button.shop-button { flex-grow: 24; flex-basis: 0; height: auto; min-height: 36px; }
+.unity-button.shop-button:hover { background-color: transparent; -unity-background-image-tint-color: rgb(235, 235, 235); }
+.unity-button.shop-button:active { -unity-background-image-tint-color: rgb(210, 210, 210); }
+.unity-button.shop-button:disabled { opacity: 1; }
+.shop-button--yellow { background-image: resource("Shop/button_yellow"); color: rgb(122, 75, 0); }
+.shop-button--green { background-image: resource("Shop/button_green"); color: rgb(15, 76, 42); }
+.shop-button--red { background-image: resource("Shop/button_red"); color: rgb(106, 15, 26); }
+
+.shop-footnote { position: absolute; left: 0; right: 0; bottom: 8px; align-items: center; }
+.shop-sdk {
+    padding: 5px 12px; margin: 0;
+    background-color: rgba(31, 27, 46, 0.8); border-radius: 20px; border-width: 1.5px; border-color: black;
+    color: rgb(237, 227, 255); font-size: 11px; -unity-font-style: bold; letter-spacing: 0.3px;
+}
+
+/* Dialogs on modal_base.png: a title band, then the body inside the frame */
+.shop-modal {
+    position: absolute; left: 0; top: 0; right: 0; bottom: 0;
+    align-items: center; justify-content: center;
+    background-color: rgba(0, 0, 0, 0.54);
+}
+.shop-modal.hidden { display: none; }
+.shop-modal-frame { background-image: resource("Shop/modal_base"); -unity-background-scale-mode: stretch-to-fill; }
+.shop-modal-header { justify-content: center; align-items: center; flex-shrink: 0; }
+.shop-modal-title { color: white; font-size: 18px; -unity-font-style: bold; letter-spacing: 1.2px; margin: 0; padding: 0; }
+.shop-modal-body { flex-grow: 1; }
+.shop-modal-content { flex-grow: 1; }
+.shop-modal-buttons { flex-direction: row; margin-top: 12px; }
+.shop-modal-buttons > .shop-button { flex-grow: 1; flex-basis: 0; height: 52px; }
+.shop-modal-buttons > .shop-button--red { margin-right: 12px; }
+
+.shop-section-label { color: rgb(90, 64, 48); font-size: 13px; -unity-font-style: bold; letter-spacing: 1px; margin: 8px 0 6px 2px; padding: 0; }
+.shop-option {
+    flex-direction: row; align-items: center; margin-bottom: 8px; padding: 10px 12px;
+    background-color: rgb(255, 246, 224); border-radius: 12px; border-width: 2.5px; border-color: rgb(140, 106, 58);
+}
+.shop-option.selected { background-color: rgb(255, 227, 163); border-color: rgb(185, 122, 18); }
+.shop-option-check {
+    width: 26px; height: 26px; margin-right: 12px; flex-shrink: 0;
+    background-color: rgb(255, 235, 192); border-radius: 6px; border-width: 2px; border-color: rgb(140, 106, 58);
+    -unity-background-scale-mode: scale-to-fit;
+}
+.shop-option.selected .shop-option-check { background-image: resource("Shop/tickV1_icon_128px"); background-color: transparent; border-width: 0; }
+.shop-option-texts { flex-grow: 1; flex-shrink: 1; }
+.shop-option-title { color: rgb(90, 64, 48); font-size: 15px; -unity-font-style: bold; margin: 0; padding: 0; }
+.shop-option-description { color: rgb(139, 110, 80); font-size: 12px; white-space: normal; margin: 2px 0 0 0; padding: 0; }
+
+.shop-result { align-items: center; }
+.shop-result-hero {
+    width: 120px; height: 120px; margin: 4px 0 10px 0; padding: 18px;
+    background-color: rgb(255, 239, 194); border-radius: 60px; border-width: 4px; border-color: rgb(110, 75, 26);
+}
+.shop-result-hero.failed { background-color: rgb(255, 224, 220); border-color: rgb(184, 48, 47); }
+.shop-result-hero-icon { flex-grow: 1; -unity-background-scale-mode: scale-to-fit; }
+.shop-result-tick {
+    position: absolute; right: -14px; bottom: -10px; width: 52px; height: 52px; padding: 8px;
+    background-color: rgb(211, 243, 107); border-radius: 26px; border-width: 3px; border-color: rgb(47, 90, 15);
+    background-image: resource("Shop/tickV1_icon_128px"); -unity-background-scale-mode: scale-to-fit;
+}
+.shop-result-name { color: rgb(42, 27, 74); font-size: 18px; -unity-font-style: bold; margin: 0 0 4px 0; padding: 0; }
+.shop-result-items { flex-direction: row; flex-wrap: wrap; justify-content: center; margin-bottom: 6px; }
+.shop-result-item { flex-direction: row; align-items: center; margin: 2px 6px; padding: 4px 10px; background-color: rgb(255, 246, 224); border-radius: 12px; border-width: 2px; border-color: rgb(140, 106, 58); }
+.shop-result-item-icon { width: 22px; height: 22px; margin-right: 6px; -unity-background-scale-mode: scale-to-fit; }
+.shop-result-item-label { color: rgb(90, 64, 48); font-size: 13px; -unity-font-style: bold; margin: 0; padding: 0; }
+.shop-result-subtitle { color: rgb(107, 85, 56); font-size: 13px; -unity-font-style: bold; white-space: normal; -unity-text-align: middle-center; margin: 0 4px; padding: 0; flex-grow: 1; }
+.unity-button.shop-modal-action { height: 52px; flex-grow: 0; }

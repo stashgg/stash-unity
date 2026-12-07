@@ -6,14 +6,15 @@ using UnityEngine.UIElements;
 using Stash.Native;
 
 /// <summary>
-/// Stash for Unity sample, mirroring the stash-native sample apps: bottom tabs Test / Settings / Instances,
-/// option sub-screens, and every SDK callback surfaced as a timestamped chip.
+/// Stash for Unity sample, mirroring the stash-native sample apps: bottom tabs Test / Shop / Settings / Instances,
+/// option sub-screens, and every SDK callback surfaced as a timestamped chip. The Shop tab (StashSample.Shop.cs)
+/// is a mock in-game store that buys its products through Stash Pay.
 ///
 /// UI is UI Toolkit (Resources/StashSample.uxml + .uss). This script wires controls to the SDK; the
 /// "Actions" and "Callbacks" regions are the integration reference, the rest is navigation and form plumbing.
 /// </summary>
 [RequireComponent(typeof(StashLinkGenerator))]
-public class StashSample : MonoBehaviour
+public partial class StashSample : MonoBehaviour
 {
     // test.stashpreview.com is a test page that can trigger each checkout callback.
     private const string DefaultUrl = "https://test.stashpreview.com/";
@@ -31,7 +32,9 @@ public class StashSample : MonoBehaviour
     {
         if (linkGenerator == null) linkGenerator = GetComponent<StashLinkGenerator>();
         LoadInstances();
+        LoadShop();
         SubscribeCallbacks();
+        SubscribeShopCallbacks();
         Application.deepLinkActivated += url => Chip("Deeplink · " + Shorten(url));
     }
 
@@ -107,7 +110,7 @@ public class StashSample : MonoBehaviour
     private bool ApplySelectedInstance()
     {
         var inst = SelectedInstance;
-        if (inst == null) { Chip("Add an instance first (Instances tab)"); Show(Screen.Instances); return false; }
+        if (inst == null) { Show(Screen.Instances); Chip("Add an instance first (Instances tab)"); return false; }
         linkGenerator.AppId = inst.appId;
         linkGenerator.IngressApiKey = inst.secret;
         linkGenerator.Production = inst.production;
@@ -144,11 +147,12 @@ public class StashSample : MonoBehaviour
 #endif
     }
 
-    /// <summary>Full-width row with a timestamp at the top of the screen. Tap to dismiss, or it expires.</summary>
+    /// <summary>Full-width row with a timestamp at the top of the screen. Tap to dismiss, or it expires.
+    /// The Shop shows its own dialogs, so it logs callbacks without chips.</summary>
     private void Chip(string label)
     {
         Debug.Log("[StashSample] " + label);
-        if (chips == null) return;
+        if (chips == null || current == Screen.Shop) return;
         var chip = new VisualElement();
         chip.AddToClassList("chip");
         var text = new Label(label); text.AddToClassList("chip-text");
@@ -166,13 +170,14 @@ public class StashSample : MonoBehaviour
 
     #region Navigation
 
-    private enum Screen { Test, Settings, Instances, CardOptions, BrowserOptions, ScannerOptions, InstanceEdit }
+    private enum Screen { Test, Shop, Settings, Instances, CardOptions, BrowserOptions, ScannerOptions, InstanceEdit }
 
     /// <summary>Element, title, parent screen, and the toolbar action (label + destructive flag; null for none).</summary>
     private static readonly Dictionary<Screen, (string element, string title, Screen? parent, string action, bool destructive)> Screens =
         new Dictionary<Screen, (string, string, Screen?, string, bool)>
     {
         { Screen.Test,           ("screen-test",            "Test",                 null,             null,     false) },
+        { Screen.Shop,           ("screen-shop",            "Shop",                 null,             null,     false) },
         { Screen.Settings,       ("screen-settings",        "Settings",             null,             null,     false) },
         { Screen.Instances,      ("screen-instances",       "Instances",            null,             "Add",    false) },
         { Screen.CardOptions,    ("screen-card-options",    "Card options",         Screen.Settings,  "Reset",  false) },
@@ -198,6 +203,9 @@ public class StashSample : MonoBehaviour
         action.EnableInClassList("destructive", info.destructive);
         var tab = Screens[screen].parent ?? screen;
         root.Q("tab-test").EnableInClassList("active", tab == Screen.Test);
+        root.Q("tab-shop").EnableInClassList("active", tab == Screen.Shop);
+        root.EnableInClassList("shop-active", screen == Screen.Shop); // the shop draws its own top bar
+        ApplyScale();
         root.Q("tab-settings").EnableInClassList("active", tab == Screen.Settings);
         root.Q("tab-instances").EnableInClassList("active", tab == Screen.Instances);
         if (screen == Screen.Instances) RenderInstanceList();
@@ -266,6 +274,7 @@ public class StashSample : MonoBehaviour
         Button("back", Back);
         Button("action", ToolbarAction);
         Button("tab-test", () => Show(Screen.Test));
+        Button("tab-shop", () => Show(Screen.Shop));
         Button("tab-settings", () => Show(Screen.Settings));
         Button("tab-instances", () => Show(Screen.Instances));
         Button("nav-card", () => Show(Screen.CardOptions));
@@ -281,6 +290,9 @@ public class StashSample : MonoBehaviour
         Button("browser-generate-checkout", () => GenerateCheckout(url => { browserUrl.value = url; OpenBrowser(url); }));
         Button("browser-open-webshop", () => GenerateWebshop(url => { browserUrl.value = url; OpenBrowser(url); }));
         Button("open-scanner", OpenScanner);
+
+        // Shop
+        BuildShop();
 
         // Settings
         Toggle("lock-landscape", UnityEngine.Screen.orientation == ScreenOrientation.LandscapeLeft, ApplyOrientationLock);
@@ -347,7 +359,11 @@ public class StashSample : MonoBehaviour
     private void Update()
     {
         if (UnityEngine.Screen.width != lastScreen.x || UnityEngine.Screen.height != lastScreen.y) ApplyScale();
-        if (Input.GetKeyDown(KeyCode.Escape)) Back(); // Android back button
+        if (Input.GetKeyDown(KeyCode.Escape)) // Android back button
+        {
+            if (shopModal != null && !shopModal.ClassListContains("hidden")) CloseShopModal();
+            else Back();
+        }
     }
 
     private void ApplyScale()
@@ -370,8 +386,10 @@ public class StashSample : MonoBehaviour
         app.style.paddingRight = (UnityEngine.Screen.width - safe.xMax) / scale;
 
         float gutter = Mathf.Max(ContentGutter, Mathf.Max(safe.xMin, UnityEngine.Screen.width - safe.xMax) / scale);
-        root.Q("screens").style.paddingLeft = gutter;
-        root.Q("screens").style.paddingRight = gutter;
+        bool shop = current == Screen.Shop; // the shop runs edge to edge and lays itself out
+        root.Q("screens").style.paddingLeft = shop ? 0 : gutter;
+        root.Q("screens").style.paddingRight = shop ? 0 : gutter;
+        LayoutShop();
 
         // Column widths are set explicitly (percent widths do not resolve inside a ScrollView's content container).
         float contentWidth = UnityEngine.Screen.width / scale - 2f * gutter;

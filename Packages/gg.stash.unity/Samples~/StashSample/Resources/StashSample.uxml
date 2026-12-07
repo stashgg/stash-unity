@@ -44,6 +44,34 @@
         </ui:VisualElement>
       </ui:ScrollView>
 
+      <!-- Shop: mock in-game store (StashSample.Shop.cs builds the cards and dialogs) -->
+      <ui:VisualElement name="screen-shop" class="screen shop">
+        <ui:VisualElement class="shop-sun" picking-mode="Ignore"><ui:VisualElement class="shop-sun-core" picking-mode="Ignore" /></ui:VisualElement>
+        <ui:VisualElement name="shop-hills" class="shop-hills" picking-mode="Ignore" />
+        <ui:VisualElement name="shop-bar" class="shop-bar">
+          <ui:VisualElement class="shop-brand">
+            <ui:VisualElement class="shop-wordmark" />
+          </ui:VisualElement>
+          <ui:VisualElement name="shop-gems-chip" class="shop-chip">
+            <ui:VisualElement class="shop-chip-icon shop-icon--gem" />
+            <ui:Label name="shop-gems" text="0" class="shop-chip-text" />
+          </ui:VisualElement>
+          <ui:VisualElement name="shop-boosters-chip" class="shop-chip">
+            <ui:VisualElement class="shop-chip-icon shop-icon--coin" />
+            <ui:Label name="shop-boosters" text="0" class="shop-chip-text" />
+          </ui:VisualElement>
+          <ui:Button name="shop-settings" class="shop-icon-chip">
+            <ui:VisualElement class="shop-icon-chip-image shop-icon--settings" />
+          </ui:Button>
+        </ui:VisualElement>
+        <ui:ScrollView name="shop-scroll" class="shop-scroll" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" touch-scroll-type="Elastic">
+          <ui:VisualElement name="shop-grid" class="shop-grid" />
+        </ui:ScrollView>
+        <ui:VisualElement class="shop-footnote">
+          <ui:Label name="shop-sdk" text="" class="shop-sdk" />
+        </ui:VisualElement>
+      </ui:VisualElement>
+
       <ui:ScrollView name="screen-settings" class="screen" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" touch-scroll-type="Elastic">
         <ui:VisualElement class="block">
           <ui:Label text="PRESENTATION OPTIONS" class="section-title" />
@@ -156,8 +184,12 @@
     <ui:VisualElement class="tabbar">
       <ui:Button name="tab-test" text="Test" class="tab" />
       <ui:Button name="tab-settings" text="Settings" class="tab" />
+      <ui:Button name="tab-shop" text="Shop" class="tab" />
       <ui:Button name="tab-instances" text="Instances" class="tab" />
     </ui:VisualElement>
+
+    <!-- Shop dialogs (settings, purchase result): above the screens and the tab bar -->
+    <ui:VisualElement name="shop-modal" class="shop-modal hidden" />
 
     <!-- Callback chips: last child so they render above every screen, toolbar and tab bar -->
     <ui:VisualElement name="chips" class="chips" picking-mode="Ignore" />
