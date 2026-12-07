@@ -60,9 +60,6 @@
             <ui:VisualElement class="shop-chip-icon shop-icon--coin" />
             <ui:Label name="shop-boosters" text="0" class="shop-chip-text" />
           </ui:VisualElement>
-          <ui:Button name="shop-settings" class="shop-icon-chip">
-            <ui:VisualElement class="shop-icon-chip-image shop-icon--settings" />
-          </ui:Button>
         </ui:VisualElement>
         <ui:ScrollView name="shop-scroll" class="shop-scroll" vertical-scroller-visibility="Hidden" horizontal-scroller-visibility="Hidden" touch-scroll-type="Elastic">
           <ui:VisualElement name="shop-grid" class="shop-grid" />
@@ -85,6 +82,7 @@
           <ui:Label text="OTHER" class="section-title" />
           <ui:VisualElement class="section">
             <ui:Toggle name="lock-landscape" label="Lock app to landscape" />
+            <ui:Toggle name="lock-portrait" label="Lock app to portrait" />
                 </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement class="block">
@@ -184,7 +182,7 @@
     <ui:VisualElement class="tabbar">
       <ui:Button name="tab-test" text="Test" class="tab" />
       <ui:Button name="tab-settings" text="Settings" class="tab" />
-      <ui:Button name="tab-shop" text="Shop" class="tab" />
+      <ui:Button name="tab-shop" text="Sample Shop" class="tab" />
       <ui:Button name="tab-instances" text="Instances" class="tab" />
     </ui:VisualElement>
 

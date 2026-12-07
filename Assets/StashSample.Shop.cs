@@ -6,10 +6,10 @@ using UnityEngine.UIElements;
 using Stash.Native;
 
 /// <summary>
-/// Shop tab: a mock in-game store that sells four products through Stash Pay. Tapping a price asks the
-/// selected instance for a checkout link for that product and opens it in the checkout card (portrait
-/// preference) or, if chosen in the shop settings, in the in-game browser. A successful payment grants the
-/// product's rewards to a local inventory shown in the top bar.
+/// Sample Shop tab: a mock in-game store that sells four products through Stash Pay. Tapping a price asks the
+/// instance selected on the Instances tab for a checkout link for that product and opens it in the checkout card
+/// with the same card options as the Test tab (Settings tab). A successful payment grants the product's rewards to
+/// a local inventory shown in the top bar.
 ///
 /// Checkout links are signed on the device with the instance's ingress secret, like the rest of the sample.
 /// A real game asks its backend for the link instead; never ship the secret in a build.
@@ -29,15 +29,11 @@ public partial class StashSample
 
     private static readonly ShopProduct[] ShopProducts =
     {
-        new ShopProduct { id = "starter_pack", name = "Starter Pack", description = "500 gems + 3 boosters", price = 4.99m, platform = "IOS", icon = "gem_icon_128px", color = ShopColor.Purple },
-        new ShopProduct { id = "gold_chest", name = "Gold Chest", description = "2,500 gems + epic skin", price = 19.99m, platform = "IOS", icon = "chestRuby_icon_128px", color = ShopColor.Yellow },
-        new ShopProduct { id = "battle_pass", name = "Battle Pass", description = "Season XII access", price = 9.99m, platform = "ANDROID", icon = "adventure_icon_128px", color = ShopColor.Green },
-        new ShopProduct { id = "mega_bundle", name = "Mega Bundle", description = "10,000 gems + legendary set", price = 49.99m, platform = "ANDROID", icon = "store_icon_128px", color = ShopColor.Red },
+        new ShopProduct { id = "adventurer_pouch", name = "Adventurer's Pouch", description = "500 gems + 3 boosters", price = 4.99m, platform = "IOS", icon = "gem_icon_128px", color = ShopColor.Purple },
+        new ShopProduct { id = "shadow_chest", name = "Shadow Chest", description = "2,500 gems + epic skin", price = 19.99m, platform = "IOS", icon = "chestRuby_icon_128px", color = ShopColor.Yellow },
+        new ShopProduct { id = "warrior_pass", name = "Warrior's Pass", description = "Season XII access", price = 9.99m, platform = "ANDROID", icon = "adventure_icon_128px", color = ShopColor.Green },
+        new ShopProduct { id = "dragons_hoard", name = "Dragon's Hoard", description = "10,000 gems + legendary set", price = 49.99m, platform = "ANDROID", icon = "store_icon_128px", color = ShopColor.Red },
     };
-
-    // Test player ids: the normal one, and the account Stripe Link checkout tests use.
-    private const string ShopPlayerId = "sample_user_001";
-    private const string ShopLinkTestPlayerId = "test_link";
 
     #region Inventory (PlayerPrefs)
 
@@ -50,26 +46,17 @@ public partial class StashSample
     }
 
     private const string ShopInventoryKey = "stash.sample.shop.inventory";
-    private const string ShopBrowserModeKey = "stash.sample.shop.browserCheckout";
-    private const string ShopLinkTestKey = "stash.sample.shop.linkTest";
-
     private ShopInventory inventory = new ShopInventory();
-    private bool shopBrowserCheckout;
-    private bool shopLinkTest;
 
     private void LoadShop()
     {
         var json = PlayerPrefs.GetString(ShopInventoryKey, "");
         if (!string.IsNullOrEmpty(json)) inventory = JsonUtility.FromJson<ShopInventory>(json) ?? new ShopInventory();
-        shopBrowserCheckout = PlayerPrefs.GetInt(ShopBrowserModeKey, 0) == 1;
-        shopLinkTest = PlayerPrefs.GetInt(ShopLinkTestKey, 0) == 1;
     }
 
     private void SaveShop()
     {
         PlayerPrefs.SetString(ShopInventoryKey, JsonUtility.ToJson(inventory));
-        PlayerPrefs.SetInt(ShopBrowserModeKey, shopBrowserCheckout ? 1 : 0);
-        PlayerPrefs.SetInt(ShopLinkTestKey, shopLinkTest ? 1 : 0);
         PlayerPrefs.Save();
     }
 
@@ -79,19 +66,19 @@ public partial class StashSample
         var granted = new List<(string, string)>();
         switch (product.id)
         {
-            case "starter_pack":
+            case "adventurer_pouch":
                 inventory.gems += 500; inventory.boosters += 3;
                 granted.Add(("500 Gems", "gem_icon_128px")); granted.Add(("3 Boosters", "coin_icon_128px"));
                 break;
-            case "gold_chest":
+            case "shadow_chest":
                 inventory.gems += 2500; inventory.ownedSkins.Add("Epic Skin");
                 granted.Add(("2,500 Gems", "gem_icon_128px")); granted.Add(("Epic Skin", "armor_icon_128px"));
                 break;
-            case "battle_pass":
+            case "warrior_pass":
                 inventory.battlePassActive = true;
                 granted.Add(("Season XII Access", "adventure_icon_128px"));
                 break;
-            case "mega_bundle":
+            case "dragons_hoard":
                 inventory.gems += 10000; inventory.legendarySets += 1;
                 granted.Add(("10,000 Gems", "gem_icon_128px")); granted.Add(("Legendary Set", "store_icon_128px"));
                 break;
@@ -109,7 +96,7 @@ public partial class StashSample
     #region Checkout
 
     private ShopProduct shopBuying;     // waiting for a checkout link
-    private ShopProduct shopInCheckout; // the card or browser is open for this product
+    private ShopProduct shopInCheckout; // the card is open for this product
 
     private void Buy(ShopProduct product)
     {
@@ -118,17 +105,13 @@ public partial class StashSample
         shopBuying = product;
         RenderShopGrid();
         linkGenerator.RequestCheckoutUrl(product.id, product.name, product.description,
-            product.price.ToString("0.00", CultureInfo.InvariantCulture), product.platform,
-            shopLinkTest ? ShopLinkTestPlayerId : ShopPlayerId,
+            product.price.ToString("0.00", CultureInfo.InvariantCulture), product.platform, null,
             url =>
             {
                 shopBuying = null;
                 shopInCheckout = product;
                 RenderShopGrid();
-                if (shopBrowserCheckout)
-                    StashNative.Instance.OpenBrowser(url);
-                else
-                    StashNative.Instance.OpenCard(url, config: new StashNativeCardConfig { orientationPreference = StashNativeOrientationPreference.Portrait });
+                OpenCard(url); // same card options as the Test tab
             },
             err =>
             {
@@ -169,13 +152,16 @@ public partial class StashSample
     {
         shopGrid = root.Q("shop-grid");
         shopModal = root.Q("shop-modal");
-        root.Q<Button>("shop-settings").clicked += ShowShopSettings;
         shopModal.RegisterCallback<ClickEvent>(e => { if (e.target == shopModal) CloseShopModal(); });
         var version = StashNative.Instance.SdkVersion;
         root.Q<Label>("shop-sdk").text = string.IsNullOrEmpty(version) ? "Stash Native SDK (Editor)" : "Stash Native SDK " + version;
         if (shopSky == null) shopSky = MakeSky();
-        root.Q("screen-shop").style.backgroundImage = new StyleBackground(shopSky);
+        var screen = root.Q("screen-shop");
+        screen.style.backgroundImage = new StyleBackground(shopSky);
         root.Q("shop-hills").generateVisualContent += DrawHills;
+        // Lay the shop out from its real size whenever it changes: rotation, resizing, a foldable unfolding.
+        screen.RegisterCallback<GeometryChangedEvent>(_ => LayoutShop());
+        root.Q<ScrollView>("shop-scroll").RegisterCallback<GeometryChangedEvent>(_ => LayoutShop());
         RenderShopBar();
         RenderShopGrid();
     }
@@ -222,46 +208,130 @@ public partial class StashSample
         LayoutShop();
     }
 
-    // Grid: 2 columns in portrait, all 4 in a row in landscape. Card size follows the demo's 0.72 aspect.
+    // Layout. Cards keep the demo's 0.72 aspect and one scale factor (card width / 160 units, the demo's phone
+    // card) sizes the cards' contents, the top bar and the footnote, so the shop reads the same on every screen.
+    //   landscape: the four cards in one centered row, 47% of the screen height tall, the row at most 70% wide
+    //   portrait:  a 2x2 grid that fits the width; on squarer screens it shrinks to fit the height first,
+    //              and it scrolls only when even that does not fit
+    private const float CardAspect = 0.72f;
+    private const float ReferenceCardWidth = 160f;
+    private float shopScale = 1f;
+
     private void LayoutShop()
     {
-        if (shopGrid == null || panelSettings == null) return;
+        if (shopGrid == null || panelSettings == null || root == null) return;
+        var screen = root.Q("screen-shop");
+        var scroll = root.Q<ScrollView>("shop-scroll");
+        var area = screen.contentRect;
+        if (float.IsNaN(area.width) || area.width <= 0f || area.height <= 0f) return;
+
         float scale = panelSettings.scale;
-        bool landscape = UnityEngine.Screen.width > UnityEngine.Screen.height;
+        float screenW = UnityEngine.Screen.width / scale, screenH = UnityEngine.Screen.height / scale;
         var safe = UnityEngine.Screen.safeArea;
-        // The app already pads the safe area on the sides, so the grid works inside it.
-        float width = (safe.xMax - safe.xMin) / scale;
-        int columns = landscape ? ShopProducts.Length : 2;
-        float spacing = landscape ? 12f : 16f;
-        float side = landscape ? width * 0.10f : 28f;
-        float cardWidth = Mathf.Floor((width - 2f * side - spacing * (columns - 1)) / columns);
-        float cardHeight = Mathf.Floor(cardWidth / 0.72f);
-        shopGrid.style.paddingLeft = side;
-        shopGrid.style.paddingRight = side;
-        // The item slot is square: as tall as its share of the card (48 of 104 parts), at most the inner width.
-        float slot = Mathf.Floor(Mathf.Min((cardHeight - 18f - 16f - 6f) * 48f / 104f, cardWidth - 28f - 12f));
+        float safeTop = (UnityEngine.Screen.height - safe.yMax) / scale;
+        float width = area.width;
+        bool landscape = UnityEngine.Screen.width > UnityEngine.Screen.height;
+
+        float cardW, gap, side;
+        int columns;
+        if (landscape)
+        {
+            columns = ShopProducts.Length;
+            float cardH = 0.47f * screenH;
+            cardW = cardH * CardAspect;
+            gap = 0.11f * cardW;
+            float maxRow = 0.70f * screenW;
+            if (columns * cardW + (columns - 1) * gap > maxRow)
+            {
+                cardW = maxRow / (columns + (columns - 1) * 0.11f);
+                gap = 0.11f * cardW;
+            }
+            side = (width - (columns * cardW + (columns - 1) * gap)) / 2f;
+        }
+        else
+        {
+            columns = 2;
+            side = 0.072f * width;
+            gap = 0.041f * width;
+            cardW = (width - 2f * side - gap) / 2f;
+            // Fit both rows under the top bar when the screen is squarer than a phone, down to 75% of the width fit.
+            float barGuess = 66f * cardW / ReferenceCardWidth + safeTop;
+            float available = area.height - barGuess - 2f * gap - 48f * cardW / ReferenceCardWidth;
+            float fitH = (available - gap) / 2f;
+            if (fitH > 0f && cardW / CardAspect > fitH)
+                cardW = Mathf.Max(fitH * CardAspect, 0.75f * cardW);
+        }
+        cardW = Mathf.Floor(cardW);
+        float cardHeight = Mathf.Floor(cardW / CardAspect);
+        float s = shopScale = Mathf.Clamp(cardW / ReferenceCardWidth, 0.5f, 2.5f);
+
+        // Grid: exactly `columns` cards per row, centered in the scroll area.
+        // One unit of slack so rounding never wraps the last card of a row onto the next line.
+        shopGrid.style.width = columns * cardW + (columns - 1) * gap + 1f;
+        shopGrid.style.paddingLeft = shopGrid.style.paddingRight = 0;
+        shopGrid.style.paddingTop = gap;
+        shopGrid.style.paddingBottom = 48f * s; // clear the SDK footnote
+        var content = scroll.contentContainer;
+        content.style.alignItems = Align.Center;
+        // Landscape centers the row vertically; portrait starts the grid right under the top bar.
+        content.style.justifyContent = landscape ? Justify.Center : Justify.FlexStart;
+        float viewport = scroll.contentViewport.layout.height;
+        content.style.minHeight = float.IsNaN(viewport) ? 0f : viewport;
+
+        float slot = Mathf.Floor(Mathf.Min((cardHeight - 34f * s - 6f * s) * 48f / 104f, cardW - 40f * s));
         int i = 0;
         foreach (var card in shopGrid.Children())
         {
-            card.style.width = cardWidth;
+            card.style.width = cardW;
             card.style.height = cardHeight;
-            var s = card.Q(className: "shop-card-slot");
-            if (s != null)
+            card.style.marginRight = (i % columns == columns - 1) ? 0 : gap;
+            card.style.marginBottom = i < ShopProducts.Length - columns ? gap : 0;
+            card.style.paddingTop = 18f * s; card.style.paddingBottom = 16f * s;
+            card.style.paddingLeft = card.style.paddingRight = 14f * s;
+            var name = card.Q<Label>(className: "shop-card-name");
+            if (name != null)
+            {
+                // Long names ("Adventurer's Pouch") get a smaller size so they fit the card without an ellipsis.
+                int len = name.text.Length;
+                name.style.fontSize = (len > 16 ? 12f : len > 13 ? 13.5f : 15f) * s;
+                name.style.letterSpacing = len > 13 ? 0f : 0.3f;
+                name.style.marginBottom = 6f * s;
+            }
+            var sub = card.Q<Label>(className: "shop-card-subhead");
+            if (sub != null) sub.style.fontSize = 11f * s;
+            var buy = card.Q<Button>(className: "shop-button");
+            if (buy != null) { buy.style.fontSize = 16f * s; buy.style.minHeight = 36f * s; }
+            var slotEl = card.Q(className: "shop-card-slot");
+            if (slotEl != null)
             {
                 // Fixed square: flex layout must not stretch or squeeze the slot frame.
-                s.style.width = s.style.minWidth = s.style.maxWidth = slot;
-                s.style.height = s.style.minHeight = s.style.maxHeight = slot;
+                slotEl.style.width = slotEl.style.minWidth = slotEl.style.maxWidth = slot;
+                slotEl.style.height = slotEl.style.minHeight = slotEl.style.maxHeight = slot;
             }
-            card.style.marginRight = (i % columns == columns - 1) ? 0 : spacing;
-            card.style.marginBottom = spacing;
             i++;
         }
 
-        // The top bar runs up under the status bar like the game's own chrome.
-        float safeTop = (UnityEngine.Screen.height - safe.yMax) / scale;
+        // Top bar: runs up under the status bar like the game's own chrome; sized by the same scale factor.
         var bar = root.Q("shop-bar");
         bar.style.marginTop = -safeTop;
-        bar.style.paddingTop = safeTop + 8f;
+        bar.style.paddingTop = safeTop + 8f * s;
+        bar.style.paddingBottom = 12f * s;
+        bar.style.paddingLeft = bar.style.paddingRight = 16f * s;
+        bar.style.borderBottomLeftRadius = bar.style.borderBottomRightRadius = 28f * s;
+        var wordmark = root.Q(className: "shop-wordmark");
+        wordmark.style.height = 28f * s; wordmark.style.width = 111f * s;
+        root.Query(className: "shop-chip").ForEach(chip =>
+        {
+            chip.style.height = 46f * s; chip.style.marginLeft = 8f * s;
+            chip.style.paddingLeft = chip.style.paddingRight = 10f * s;
+            chip.style.borderTopLeftRadius = chip.style.borderTopRightRadius = chip.style.borderBottomLeftRadius = chip.style.borderBottomRightRadius = 12f * s;
+        });
+        root.Query(className: "shop-chip-icon").ForEach(e => { e.style.width = 22f * s; e.style.height = 22f * s; });
+        root.Query<Label>(className: "shop-chip-text").ForEach(l => { l.style.fontSize = 15f * s; l.style.marginLeft = 6f * s; });
+        var sdk = root.Q<Label>("shop-sdk");
+        sdk.style.fontSize = 11f * s;
+        sdk.style.paddingLeft = sdk.style.paddingRight = 12f * s;
+        sdk.style.paddingTop = sdk.style.paddingBottom = 5f * s;
     }
 
     /// <summary>Sky gradient, stretched over the whole screen (USS has no gradients).</summary>
@@ -321,7 +391,7 @@ public partial class StashSample
 
     #endregion
 
-    #region Modals (settings, purchase result)
+    #region Purchase result dialog
 
     private VisualElement OpenShopModal(string title, float aspect)
     {
@@ -352,65 +422,6 @@ public partial class StashSample
     {
         shopModal.AddToClassList("hidden");
         shopModal.Clear();
-    }
-
-    private void ShowShopSettings()
-    {
-        bool browser = shopBrowserCheckout, linkTest = shopLinkTest;
-        var body = OpenShopModal("SETTINGS", 0.86f);
-        var content = new VisualElement(); content.AddToClassList("shop-modal-content");
-        body.Add(content);
-
-        content.Add(SectionLabel("CHECKOUT MODE"));
-        var inApp = OptionRow("In-App Checkout", "Show checkout dialog directly in game.");
-        var inBrowser = OptionRow("Browser Checkout", "Use in-app browser to show checkout.");
-        content.Add(inApp); content.Add(inBrowser);
-        content.Add(SectionLabel("STRIPE LINK"));
-        var link = OptionRow("Link test mode", "Use test_link external account id for Link checkout.");
-        content.Add(link);
-
-        void Refresh()
-        {
-            inApp.EnableInClassList("selected", !browser);
-            inBrowser.EnableInClassList("selected", browser);
-            link.EnableInClassList("selected", linkTest);
-        }
-        inApp.RegisterCallback<ClickEvent>(_ => { browser = false; Refresh(); });
-        inBrowser.RegisterCallback<ClickEvent>(_ => { browser = true; Refresh(); });
-        link.RegisterCallback<ClickEvent>(_ => { linkTest = !linkTest; Refresh(); });
-        Refresh();
-
-        var buttons = new VisualElement(); buttons.AddToClassList("shop-modal-buttons");
-        var cancel = new Button(CloseShopModal) { text = "CANCEL" };
-        cancel.AddToClassList("shop-button"); cancel.AddToClassList("shop-button--red");
-        var save = new Button { text = "SAVE" };
-        save.clicked += () =>
-        {
-            shopBrowserCheckout = browser; shopLinkTest = linkTest;
-            SaveShop();
-            CloseShopModal();
-        };
-        save.AddToClassList("shop-button"); save.AddToClassList("shop-button--green");
-        buttons.Add(cancel); buttons.Add(save);
-        body.Add(buttons);
-    }
-
-    private static Label SectionLabel(string text)
-    {
-        var l = new Label(text); l.AddToClassList("shop-section-label");
-        return l;
-    }
-
-    private static VisualElement OptionRow(string title, string description)
-    {
-        var row = new VisualElement(); row.AddToClassList("shop-option");
-        var check = new VisualElement(); check.AddToClassList("shop-option-check");
-        var texts = new VisualElement(); texts.AddToClassList("shop-option-texts");
-        var t = new Label(title); t.AddToClassList("shop-option-title");
-        var d = new Label(description); d.AddToClassList("shop-option-description");
-        texts.Add(t); texts.Add(d);
-        row.Add(check); row.Add(texts);
-        return row;
     }
 
     private void ShowResult(bool success, ShopProduct product, List<(string label, string icon)> granted, string message)
