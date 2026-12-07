@@ -41,42 +41,54 @@ public class StashLinkGenerator : MonoBehaviour
 
     private string ApiBase => production ? API_BASE_PROD : API_BASE_TEST;
 
-    /// <summary>Request a quick pay checkout URL. See https://docs.stash.gg/api/server-quickpay/GenerateQuickPayUrl for reference.</summary>
+    /// <summary>Request a quick pay checkout URL for a test item. See https://docs.stash.gg/api/server-quickpay/GenerateQuickPayUrl for reference.</summary>
     public void RequestCheckoutUrl(Action<string> onUrl, Action<string> onError)
     {
-        StartCoroutine(RequestCheckoutUrlCoroutine(onUrl, onError));
+        RequestCheckoutUrl("test_item_id", "Test Item", "A description of the test item", "0.99", null, null, onUrl, onError);
     }
 
-    private IEnumerator RequestCheckoutUrlCoroutine(Action<string> onUrl, Action<string> onError)
+    /// <summary>Request a quick pay checkout URL for one item, as the Shop tab does for its products.</summary>
+    /// <param name="pricePerItem">Price in USD as a decimal string, for example "4.99".</param>
+    /// <param name="platform">"IOS" or "ANDROID"; null uses the platform the app runs on.</param>
+    /// <param name="playerId">Player id sent with the link; null uses <see cref="UserId"/>.</param>
+    public void RequestCheckoutUrl(string itemId, string itemName, string description, string pricePerItem,
+        string platform, string playerId, Action<string> onUrl, Action<string> onError)
     {
-        // Determine purchase platform dynamically
-        string platformValue;
-#if UNITY_IOS
-            platformValue = "IOS";
-#elif UNITY_ANDROID
-            platformValue = "ANDROID";
-#else
-        platformValue = Application.platform.ToString().ToUpper();
-#endif
+        var item = new QuickPayItem
+        {
+            id = itemId,
+            pricePerItem = pricePerItem,
+            quantity = 1,
+            imageUrl = "https://storage.googleapis.com/stash_assets/stash_logo_128.png",
+            name = itemName,
+            description = description
+        };
+        StartCoroutine(RequestCheckoutUrlCoroutine(item, platform ?? CurrentPlatform(), playerId ?? userId, onUrl, onError));
+    }
 
+    private static string CurrentPlatform()
+    {
+#if UNITY_IOS
+        return "IOS";
+#elif UNITY_ANDROID
+        return "ANDROID";
+#else
+        return Application.platform.ToString().ToUpper();
+#endif
+    }
+
+    private IEnumerator RequestCheckoutUrlCoroutine(QuickPayItem item, string platform, string playerId, Action<string> onUrl, Action<string> onError)
+    {
         var request = new QuickPayRequest
         {
             regionCode = "USA",
             currency = "USD",
-            item = new QuickPayItem
-            {
-                id = "test_item_id",
-                pricePerItem = "0.99",
-                quantity = 1,
-                imageUrl = "https://storage.googleapis.com/stash_assets/stash_logo_128.png",
-                name = "Test Item",
-                description = "A description of the test item"
-            },
+            item = item,
             user = new QuickPayUser
             {
-                id = userId,
+                id = playerId,
                 validatedEmail = "test@domain.com",
-                platform = platformValue
+                platform = platform
             }
         };
 
