@@ -273,7 +273,8 @@ public partial class StashSample
         shopGrid.style.paddingBottom = 48f * s; // clear the SDK footnote
         var content = scroll.contentContainer;
         content.style.alignItems = Align.Center;
-        content.style.justifyContent = Justify.Center;
+        // Landscape centers the row vertically; portrait starts the grid right under the top bar.
+        content.style.justifyContent = landscape ? Justify.Center : Justify.FlexStart;
         float viewport = scroll.contentViewport.layout.height;
         content.style.minHeight = float.IsNaN(viewport) ? 0f : viewport;
 
