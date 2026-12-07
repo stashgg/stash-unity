@@ -46,6 +46,8 @@
 
       <!-- Shop: mock in-game store (StashSample.Shop.cs builds the cards and dialogs) -->
       <ui:VisualElement name="screen-shop" class="screen shop">
+        <ui:VisualElement class="shop-sun" picking-mode="Ignore"><ui:VisualElement class="shop-sun-core" picking-mode="Ignore" /></ui:VisualElement>
+        <ui:VisualElement name="shop-hills" class="shop-hills" picking-mode="Ignore" />
         <ui:VisualElement name="shop-bar" class="shop-bar">
           <ui:VisualElement class="shop-brand">
             <ui:Label text="STASH" class="shop-brand-word" />

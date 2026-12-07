@@ -240,7 +240,13 @@
 
 /* ---- Shop tab: mock in-game store (StashSample.Shop.cs). Artwork in Resources/Shop. ---- */
 .shop-active .toolbar { display: none; }
-.shop { -unity-background-scale-mode: scale-and-crop; background-color: rgb(124, 198, 255); }
+.shop { -unity-background-scale-mode: stretch-to-fill; background-color: rgb(124, 198, 255); }
+.shop-sun {
+    position: absolute; top: 90px; right: 14%; width: 120px; height: 120px; border-radius: 60px;
+    background-color: rgba(255, 241, 181, 0.55); align-items: center; justify-content: center;
+}
+.shop-sun-core { width: 64px; height: 64px; border-radius: 32px; background-color: rgb(255, 216, 107); }
+.shop-hills { position: absolute; left: 0; right: 0; bottom: 0; height: 32%; -unity-background-scale-mode: stretch-to-fill; }
 
 .shop-bar {
     flex-direction: row; align-items: center; flex-shrink: 0;
@@ -269,7 +275,7 @@
 .shop-icon--settings { background-image: resource("Shop/settings_icon_128px"); }
 
 .shop-scroll { flex-grow: 1; }
-.shop-grid { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; padding-top: 16px; padding-bottom: 8px; }
+.shop-grid { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; padding-top: 16px; padding-bottom: 48px; }
 
 .shop-card { padding: 18px 14px 16px 14px; -unity-background-scale-mode: stretch-to-fill; }
 .shop-card.disabled { opacity: 0.6; }

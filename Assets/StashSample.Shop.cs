@@ -163,7 +163,7 @@ public partial class StashSample
     #region UI
 
     private VisualElement shopGrid, shopModal;
-    private Texture2D shopBackground;
+    private Texture2D shopSky, shopHills;
 
     private void BuildShop()
     {
@@ -173,8 +173,10 @@ public partial class StashSample
         shopModal.RegisterCallback<ClickEvent>(e => { if (e.target == shopModal) CloseShopModal(); });
         var version = StashNative.Instance.SdkVersion;
         root.Q<Label>("shop-sdk").text = string.IsNullOrEmpty(version) ? "Stash Native SDK (Editor)" : "Stash Native SDK " + version;
-        if (shopBackground == null) shopBackground = MakeShopBackground();
-        root.Q("screen-shop").style.backgroundImage = new StyleBackground(shopBackground);
+        if (shopSky == null) shopSky = MakeSky();
+        if (shopHills == null) shopHills = MakeHills();
+        root.Q("screen-shop").style.backgroundImage = new StyleBackground(shopSky);
+        root.Q("shop-hills").style.backgroundImage = new StyleBackground(shopHills);
         RenderShopBar();
         RenderShopGrid();
     }
@@ -226,13 +228,13 @@ public partial class StashSample
     {
         if (shopGrid == null || panelSettings == null) return;
         float scale = panelSettings.scale;
-        float width = UnityEngine.Screen.width / scale;
         bool landscape = UnityEngine.Screen.width > UnityEngine.Screen.height;
         var safe = UnityEngine.Screen.safeArea;
-        float safeSide = Mathf.Max(safe.xMin, UnityEngine.Screen.width - safe.xMax) / scale;
+        // The app already pads the safe area on the sides, so the grid works inside it.
+        float width = (safe.xMax - safe.xMin) / scale;
         int columns = landscape ? ShopProducts.Length : 2;
         float spacing = landscape ? 12f : 16f;
-        float side = Mathf.Max(landscape ? width * 0.10f : 28f, safeSide + 8f);
+        float side = landscape ? width * 0.10f : 28f;
         float cardWidth = Mathf.Floor((width - 2f * side - spacing * (columns - 1)) / columns);
         float cardHeight = Mathf.Floor(cardWidth / 0.72f);
         shopGrid.style.paddingLeft = side;
@@ -258,30 +260,38 @@ public partial class StashSample
         bar.style.paddingTop = safeTop + 8f;
     }
 
-    /// <summary>Sky, sun and three hill bands, drawn once into a texture (USS has no gradients).</summary>
-    private static Texture2D MakeShopBackground()
+    /// <summary>Sky gradient, stretched over the whole screen (USS has no gradients).</summary>
+    private static Texture2D MakeSky()
     {
-        const int w = 256, h = 512;
-        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
-        Color skyTop = Hex(0x7CC6FF), skyMid = Hex(0xB7E2FF), skyBottom = Hex(0xFFD3A8);
-        Color hillFar = Hex(0x6FB8B1), hillMid = Hex(0x7ACB6A), hillNear = Hex(0x55A848), sun = Hex(0xFFD86B), glow = Hex(0xFFF1B5);
-        var pixels = new Color[w * h];
+        const int h = 256;
+        var tex = new Texture2D(1, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+        Color top = Hex(0x7CC6FF), mid = Hex(0xB7E2FF), bottom = Hex(0xFFD3A8);
         for (int y = 0; y < h; y++)
         {
-            float t = 1f - y / (float)(h - 1); // 0 at the top, 1 at the bottom
-            Color sky = t < 0.55f ? Color.Lerp(skyTop, skyMid, t / 0.55f) : Color.Lerp(skyMid, skyBottom, (t - 0.55f) / 0.45f);
-            for (int x = 0; x < w; x++)
+            float t = 1f - y / (float)(h - 1); // 0 at the top
+            tex.SetPixel(0, y, t < 0.55f ? Color.Lerp(top, mid, t / 0.55f) : Color.Lerp(mid, bottom, (t - 0.55f) / 0.45f));
+        }
+        tex.Apply();
+        return tex;
+    }
+
+    /// <summary>Three rolling hill bands on a transparent sky, pinned to the bottom of the screen.</summary>
+    private static Texture2D MakeHills()
+    {
+        const int w = 512, h = 128;
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+        Color far = Hex(0x6FB8B1), mid = Hex(0x7ACB6A), near = Hex(0x55A848), clear = new Color(0, 0, 0, 0);
+        var pixels = new Color[w * h];
+        for (int x = 0; x < w; x++)
+        {
+            float u = x / (float)(w - 1);
+            float farTop = 0.55f + 0.12f * Mathf.Sin(u * 6.3f + 0.5f);
+            float midTop = 0.38f + 0.12f * Mathf.Sin(u * 5.0f + 2.1f);
+            float nearTop = 0.20f + 0.10f * Mathf.Sin(u * 7.0f + 4.0f);
+            for (int y = 0; y < h; y++)
             {
-                float u = x / (float)(w - 1);
-                Color c = sky;
-                float dx = u - 0.78f, dy = (t - 0.16f) * 0.5f;
-                float d = Mathf.Sqrt(dx * dx + dy * dy);
-                if (d < 0.16f) c = Color.Lerp(c, glow, (0.16f - d) / 0.16f * 0.6f);
-                if (d < 0.07f) c = sun;
-                if (t > 0.70f + 0.04f * Mathf.Sin(u * 6.3f + 0.5f)) c = hillFar;
-                if (t > 0.78f + 0.05f * Mathf.Sin(u * 5.0f + 2.1f)) c = hillMid;
-                if (t > 0.87f + 0.04f * Mathf.Sin(u * 7.0f + 4.0f)) c = hillNear;
-                pixels[y * w + x] = c;
+                float v = y / (float)(h - 1); // 0 at the bottom
+                pixels[y * w + x] = v < nearTop ? near : v < midTop ? mid : v < farTop ? far : clear;
             }
         }
         tex.SetPixels(pixels);
