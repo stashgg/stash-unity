@@ -234,13 +234,15 @@ public class StashNativeUnityBridge implements StashNative.StashNativeListener {
     }
 
     public void openScannerWithConfig(final int gen, final String headerText, final String calloutTitle, final String calloutSubtitle,
-            final String cameraUnavailableText, final String connectedText, final boolean showCallout) {
+            final String cameraUnavailableText, final String connectedText, final String invalidCodeText,
+            final boolean showCallout) {
         StashNative.ScannerConfig config = new StashNative.ScannerConfig();
         config.headerText = emptyToNull(headerText);
         config.calloutTitle = emptyToNull(calloutTitle);
         config.calloutSubtitle = emptyToNull(calloutSubtitle);
         config.cameraUnavailableText = emptyToNull(cameraUnavailableText);
         config.connectedText = emptyToNull(connectedText);
+        config.invalidCodeText = emptyToNull(invalidCodeText);
         config.showCallout = showCallout;
         openScannerInternal(gen, config);
     }

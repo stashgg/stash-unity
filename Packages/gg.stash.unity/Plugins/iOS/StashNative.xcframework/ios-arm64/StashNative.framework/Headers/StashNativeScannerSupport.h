@@ -14,7 +14,7 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) BOOL scanCompleted;
 /** NO after the session started closing or was replaced. */
 - (BOOL)scannerSessionIsActive;
-/** Accepts the first framed code. Empty, duplicate, or late content is ignored. */
+/** Accepts the first linking code read from a framed QR code. Empty, duplicate, or late content is ignored. */
 - (void)completeScan:(NSString *)content;
 /** Reports a StashNativeScannerErrorDomain error to the delegate; the card stays open. */
 - (void)scannerDidFailWithError:(NSError *)error;

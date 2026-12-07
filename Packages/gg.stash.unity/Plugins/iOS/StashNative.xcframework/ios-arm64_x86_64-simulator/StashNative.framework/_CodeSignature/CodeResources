@@ -6,15 +6,15 @@
 	<dict>
 		<key>Headers/StashNative.h</key>
 		<data>
-		rP7dduQaY7TpNFUvbiXU+Hv+2Jo=
+		DEcL7fvBr+8mmgIOhQp+ZFsfODU=
 		</data>
 		<key>Headers/StashNativeScannerSupport.h</key>
 		<data>
-		L+teX5Vwl+u9WgoPvSr+exmyzjM=
+		8I8P4alErrxDzdJcRhJQjLZb/gw=
 		</data>
 		<key>Info.plist</key>
 		<data>
-		abjYuEqVy9tFXY/wqjf278tqPLc=
+		vml4t09zv8lJC7Xw6XIscagntAM=
 		</data>
 		<key>Modules/module.modulemap</key>
 		<data>
@@ -27,14 +27,14 @@
 		<dict>
 			<key>hash2</key>
 			<data>
-			1LH6FGOKBZaEq+WJ2rH/Ku/ff3AJSeq/4HQRRKjuJHo=
+			Ia3KFMiJ795rUZ6tOXTVrfJNU1oGk5VmT086nQRGYfI=
 			</data>
 		</dict>
 		<key>Headers/StashNativeScannerSupport.h</key>
 		<dict>
 			<key>hash2</key>
 			<data>
-			hZchJsmXuKuR8HaHTecOIK6QR5hJ5Uc3uiXA0jcWSkE=
+			JZ8Pfn9S2iO6MSZdNg/ecqEd4Ea04pROdjS4LOtHNNE=
 			</data>
 		</dict>
 		<key>Modules/module.modulemap</key>

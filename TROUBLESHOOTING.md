@@ -25,7 +25,7 @@ Ensure `StashNative.xcframework` is present in `Packages/gg.stash.unity/Plugins/
 
 ### [Android] Bridge does not compile
 
-The Unity bridge (`StashNativeUnityBridge.java`) expects `com.stash.stashnative.StashNative` from `StashNative-3.0.0.aar`. A leftover 2.x AAR (`StashNative-2.x.aar`, which exposes `StashNativeCard`) in `Assets/Plugins/Android` or in the package folder causes duplicate-class or missing-class errors; remove it.
+The Unity bridge (`StashNativeUnityBridge.java`) expects `com.stash.stashnative.StashNative` from `StashNative-3.1.0.aar`. A leftover 2.x AAR (`StashNative-2.x.aar`, which exposes `StashNativeCard`) in `Assets/Plugins/Android` or in the package folder causes duplicate-class or missing-class errors; remove it.
 
 ### [Android] Release build with Minify: checkout opens in Chrome, no callbacks, or `OpenScanner` reports `ScannerUnavailable`
 
@@ -37,7 +37,7 @@ Expected. The card runs in its own activity, which pauses the Unity player. Even
 
 ### [Android] `NoClassDefFoundError: androidx/window/...` or `androidx/webkit/...` at runtime
 
-Stash Native 3.0.0 requires `androidx.window:window`, `androidx.window:window-java`, `androidx.webkit:webkit` and `androidx.core:core`. Add them via EDM4U (the package ships `Editor/StashNativeDependencies.xml`) or in `mainTemplate.gradle`; see the README Installation section.
+Stash Native 3.1.0 requires `androidx.window:window`, `androidx.window:window-java`, `androidx.webkit:webkit` and `androidx.core:core`. Add them via EDM4U (the package ships `Editor/StashNativeDependencies.xml`) or in `mainTemplate.gradle`; see the README Installation section.
 
 ### [Android] Gradle fails in `mergeExtDexRelease` with `D8: java.lang.NullPointerException` on `camera-*-1.4.2`
 
@@ -45,7 +45,7 @@ CameraX 1.4.x is built with a Kotlin toolchain that the D8 dexer bundled with Un
 
 ### [Android] Gradle fails in `mergeExtDexRelease` with `StackOverflowError` on Unity 2022.3
 
-Below Android API 24, D8 has to desugar the Java 8 interface methods in `androidx.window` 1.4 and the Kotlin 1.9 libraries that Stash Native 3.0.0 depends on, and the D8 in Unity 2022.3's Android Gradle Plugin 7.4.2 crashes doing it. Set **Minimum API Level** (Player Settings → Android → Other Settings) to 24 or higher. A larger Gradle thread stack (`-Xss`) does not help.
+Below Android API 24, D8 has to desugar the Java 8 interface methods in `androidx.window` 1.4 and the Kotlin 1.9 libraries that Stash Native 3.1.0 depends on, and the D8 in Unity 2022.3's Android Gradle Plugin 7.4.2 crashes doing it. Set **Minimum API Level** (Player Settings → Android → Other Settings) to 24 or higher. A larger Gradle thread stack (`-Xss`) does not help.
 
 ### [iOS] App closes at launch on iOS 27
 
@@ -61,7 +61,7 @@ Set **Camera Usage Description** in Player Settings → iOS → Other Settings. 
 
 ### [iOS] Build fails with deployment target errors
 
-Stash Native 3.0.0 requires iOS 15.0. Set **Target minimum iOS Version** to 15.0 or higher in Player Settings.
+Stash Native 3.1.0 requires iOS 15.0. Set **Target minimum iOS Version** to 15.0 or higher in Player Settings.
 
 ### [Android/iOS] `OnCardDismissed` never fires after a successful payment
 

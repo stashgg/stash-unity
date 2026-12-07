@@ -28,6 +28,8 @@ namespace Stash.Editor
         private bool allowDismiss = true;
         private bool sessionActive;
         private string simulatedQrPayload = "";
+        private string invalidCodeText;
+        private bool showInvalidCode;
         private WebViewLauncher webViewLauncher;
 
         // Device size presets (width x height in points)
@@ -92,14 +94,16 @@ namespace Stash.Editor
             instance.Repaint();
         }
 
-        /// <summary>Called by StashNative.OpenScanner in Play mode. No camera; type a payload and press Scan.</summary>
-        public static void OpenScanner()
+        /// <summary>Called by StashNative.OpenScanner in Play mode. No camera; type the QR content and press Scan.</summary>
+        public static void OpenScanner(string invalidCodeText)
         {
             if (instance == null) ShowWindow();
             instance.EndCurrentSession(closeIfIdle: false);
             instance.DisposeWebView();
             instance.mode = Mode.Scanner;
             instance.currentUrl = "";
+            instance.invalidCodeText = string.IsNullOrEmpty(invalidCodeText) ? "Not valid linking code" : invalidCodeText;
+            instance.showInvalidCode = false;
             instance.sessionActive = true;
             instance.Repaint();
         }
@@ -192,12 +196,15 @@ namespace Stash.Editor
 
         private void DrawScannerGUI()
         {
-            EditorGUILayout.HelpBox("QR scanner simulation. There is no camera in the Editor: paste the QR payload below and press Scan to fire OnQrCodeScanned, or Dismiss to fire OnScannerDismissed.", MessageType.Info);
+            EditorGUILayout.HelpBox("QR scanner simulation. There is no camera in the Editor: paste the QR code's content below and press Scan. A webshop linking QR code fires OnQrCodeScanned with its linking code; other content shows the invalid code text and the scanner stays open. Dismiss fires OnScannerDismissed.", MessageType.Info);
             EditorGUILayout.Space(5);
 
             EditorGUILayout.LabelField($"Mode: Scanner   presented: {sessionActive}", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("QR payload:", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("QR content:", EditorStyles.boldLabel);
+            EditorGUI.BeginChangeCheck();
             simulatedQrPayload = EditorGUILayout.TextField(simulatedQrPayload);
+            if (EditorGUI.EndChangeCheck()) showInvalidCode = false;
+            if (showInvalidCode && sessionActive) EditorGUILayout.HelpBox(invalidCodeText, MessageType.Warning);
 
             EditorGUILayout.Space(5);
             EditorGUILayout.BeginHorizontal();
@@ -205,11 +212,18 @@ namespace Stash.Editor
             {
                 if (GUILayout.Button("Scan", GUILayout.Height(22)))
                 {
-                    var payload = simulatedQrPayload;
-                    // Native closes the scanner card before delivering the scan.
+                    var code = StashLinkingCode.FromContent(simulatedQrPayload);
+                    if (code == null)
+                    {
+                        // Native keeps scanning and shows invalidCodeText; no callback fires.
+                        showInvalidCode = true;
+                        Debug.Log("[StashNative Editor] Not a linking QR code: " + simulatedQrPayload);
+                        return;
+                    }
+                    // Native closes the scanner card before delivering the code.
                     sessionActive = false;
-                    Debug.Log("[StashNative Editor] QR scanned: " + payload);
-                    StashNative.InstanceOrNull?.OnEditorQrCodeScanned(payload);
+                    Debug.Log("[StashNative Editor] Linking code scanned: " + code);
+                    StashNative.InstanceOrNull?.OnEditorQrCodeScanned(code);
                     CloseWindowIfIdle();
                     return;
                 }

@@ -5,6 +5,23 @@ All notable changes to this package will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 
+## [3.1.0] - 2026-12-07
+
+### Changed
+
+- **Embedded Stash Native SDK [3.1.0](https://github.com/stashgg/stash-native/releases/tag/3.1.0)** (`StashNative-3.1.0.aar`, `StashNative.xcframework`).
+- **The scan callback receives only the linking code.** `OnQrCodeScanned` and the `OpenScanner` scan callback get the `code` value from a webshop linking QR code, either the shop's linking page URL or the game's deep link. Other QR codes do not fire the callback: the scanner stays open and shows "Not valid linking code". If your game extracts the code from the scanned URL itself, use the callback's value as the code directly.
+- The Editor scanner simulation follows the same rules: paste a QR code's content, and Scan delivers its linking code or shows the invalid code text.
+
+### Added
+
+- `StashNativeScannerConfig.invalidCodeText` sets the message shown for a QR code that is not a linking code. Default: "Not valid linking code". The Stash Test App sample has a field for it in the scanner settings.
+
+### Fixed
+
+- iPhone Duo: the scanner's camera preview is upright on the unfolded display, and the scanner's close button and callout span the full width.
+
+
 ## [3.0.0] - 2026-11-17
 
 Stash for Unity 3.0.0 wraps the new [Stash Native 3.0.0](https://github.com/stashgg/stash-native/releases/tag/3.0.0). This is a breaking update from 2.x.
