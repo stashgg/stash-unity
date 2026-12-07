@@ -43,6 +43,14 @@ Stash Native 3.0.0 requires `androidx.window:window`, `androidx.window:window-ja
 
 CameraX 1.4.x is built with a Kotlin toolchain that the D8 dexer bundled with Unity 2022.3's Android Gradle Plugin 7.4.2 cannot read; the build also reports a `StackOverflowError`. Pin CameraX to 1.3.4 (`camera-camera2`, `camera-lifecycle`, `camera-view`), which is what the package's dependency manifest and README specify. The QR scanner uses no CameraX API newer than 1.3.0. On Unity 6 with AGP 8.x, 1.4.2 works.
 
+### [Android] Gradle fails in `mergeExtDexRelease` with `StackOverflowError` on Unity 2022.3
+
+Below Android API 24, D8 has to desugar the Java 8 interface methods in `androidx.window` 1.4 and the Kotlin 1.9 libraries that Stash Native 3.0.0 depends on, and the D8 in Unity 2022.3's Android Gradle Plugin 7.4.2 crashes doing it. Set **Minimum API Level** (Player Settings → Android → Other Settings) to 24 or higher. A larger Gradle thread stack (`-Xss`) does not help.
+
+### [iOS] App closes at launch on iOS 27
+
+Apple requires the UIScene lifecycle for apps built with the iOS 27 SDK (Xcode 27). Without it, iOS stops the app right after launch, and the device log shows `UIScene life cycle is required for apps built with this SDK`. Unity generates a UIScene-based app from 2022.3.72f1 and 6000.0.68f1; 2022.3.75f1 and 6000.0.71f1 also fix deep links under UIScene. Update the editor, or build with Xcode 26 until you can. The Stash packages need no change: the bridge presents from Unity's view controller under either lifecycle.
+
 ### [Android/iOS] `OpenScanner` reports `ScannerUnavailable`
 
 The optional `gg.stash.unity.codelink` package is not installed, or on Android its CameraX/ZXing dependencies are missing from the Gradle classpath. Install the package and add the four libraries listed in its README. On iOS also confirm `StashNativeCodeLink.xcframework` is embedded (same fix as for `StashNative.xcframework` above).
