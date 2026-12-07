@@ -365,12 +365,13 @@ public partial class StashSample
         var buttons = new VisualElement(); buttons.AddToClassList("shop-modal-buttons");
         var cancel = new Button(CloseShopModal) { text = "CANCEL" };
         cancel.AddToClassList("shop-button"); cancel.AddToClassList("shop-button--red");
-        var save = new Button(() =>
+        var save = new Button { text = "SAVE" };
+        save.clicked += () =>
         {
             shopBrowserCheckout = browser; shopLinkTest = linkTest;
             SaveShop();
             CloseShopModal();
-        }) { text = "SAVE" };
+        };
         save.AddToClassList("shop-button"); save.AddToClassList("shop-button--green");
         buttons.Add(cancel); buttons.Add(save);
         body.Add(buttons);
