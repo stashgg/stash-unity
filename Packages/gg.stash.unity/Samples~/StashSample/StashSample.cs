@@ -325,6 +325,7 @@ public partial class StashSample : MonoBehaviour
         Text("scanner-callout-subtitle", scannerConfig.calloutSubtitle, v => scannerConfig.calloutSubtitle = v);
         Text("scanner-camera-unavailable", scannerConfig.cameraUnavailableText, v => scannerConfig.cameraUnavailableText = v);
         Text("scanner-connected", scannerConfig.connectedText, v => scannerConfig.connectedText = v);
+        Text("scanner-invalid-code", scannerConfig.invalidCodeText, v => scannerConfig.invalidCodeText = v);
 
         // Instances. Add / Delete live in the toolbar (ToolbarAction); the edit form writes to the instance being edited.
         Text("instance-name", "", v => Edit(i => i.name = v));

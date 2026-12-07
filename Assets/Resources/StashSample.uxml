@@ -159,6 +159,7 @@
           <ui:VisualElement class="section">
             <ui:TextField name="scanner-camera-unavailable" label="Camera unavailable text" />
             <ui:TextField name="scanner-connected" label="Connected text" />
+            <ui:TextField name="scanner-invalid-code" label="Invalid code text" />
           </ui:VisualElement>
         </ui:VisualElement>
       </ui:ScrollView>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Resolved by the External Dependency Manager for Unity (EDM4U), if installed.
      Without EDM4U, add the same libraries to Assets/Plugins/Android/mainTemplate.gradle.
-     The first four are required by Stash Native 3.0.0; androidx.browser is optional (Chrome Custom Tabs). -->
+     The first four are required by Stash Native 3.1.0; androidx.browser is optional (Chrome Custom Tabs). -->
 <dependencies>
   <androidPackages>
     <androidPackage spec="androidx.core:core:1.12.0" />

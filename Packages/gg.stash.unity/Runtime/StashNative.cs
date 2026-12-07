@@ -104,6 +104,8 @@ namespace Stash.Native
         public string cameraUnavailableText;
         /// <summary>Default: "Connected".</summary>
         public string connectedText;
+        /// <summary>Shown while a scanned QR code is not a webshop linking code. Default: "Not valid linking code".</summary>
+        public string invalidCodeText;
         /// <summary>False removes the callout and gives its space to the scan frame. Default true.</summary>
         public bool showCallout = true;
 
@@ -214,7 +216,11 @@ namespace Stash.Native
         /// or after <see cref="ResetPresentationState"/>.
         /// </summary>
         public event Action OnBrowserDismissed;
-        /// <summary>Fired once with the raw QR payload after the scanner card has closed. Requires <c>gg.stash.unity.codelink</c>.</summary>
+        /// <summary>
+        /// Fired once with the linking code from a webshop QR code after the scanner card has closed. The scanner reads the code
+        /// from the shop's linking page URL or from the game's deep link; other QR codes keep the scanner open and do not fire this.
+        /// Requires <c>gg.stash.unity.codelink</c>.
+        /// </summary>
         public event Action<string> OnQrCodeScanned;
         /// <summary>Fired when the scanner closes without a scan result.</summary>
         public event Action OnScannerDismissed;
@@ -470,7 +476,7 @@ namespace Stash.Native
         [DllImport("__Internal")] private static extern string _StashNativeBridgeSdkVersion();
         [DllImport("__Internal")] private static extern void _StashNativeBridgeOpenCard(int generation, string url, bool hasConfig, float preferredContentWidth, float preferredContentHeight, float maximumContentHeight, float edgeMargin, bool allowDismiss, bool autoClose, int orientationPreference);
         [DllImport("__Internal")] private static extern void _StashNativeBridgeOpenBrowser(string url, int orientationPreference);
-        [DllImport("__Internal")] private static extern void _StashNativeBridgeOpenScanner(int generation, bool hasConfig, string headerText, string calloutTitle, string calloutSubtitle, string cameraUnavailableText, string connectedText, bool showCallout);
+        [DllImport("__Internal")] private static extern void _StashNativeBridgeOpenScanner(int generation, bool hasConfig, string headerText, string calloutTitle, string calloutSubtitle, string cameraUnavailableText, string connectedText, string invalidCodeText, bool showCallout);
         [DllImport("__Internal")] private static extern void _StashNativeBridgeCloseBrowser();
         [DllImport("__Internal")] private static extern void _StashNativeBridgeDismissBrowser();
         [DllImport("__Internal")] private static extern void _StashNativeBridgeDismiss();
@@ -520,7 +526,7 @@ namespace Stash.Native
 
         #region Public Methods
 
-        /// <summary>Version of the embedded Stash Native SDK (e.g. "3.0.0"). Empty in the Editor or when the native library is missing.</summary>
+        /// <summary>Version of the embedded Stash Native SDK (e.g. "3.1.0"). Empty in the Editor or when the native library is missing.</summary>
         public string SdkVersion
         {
             get
@@ -744,6 +750,7 @@ namespace Stash.Native
         /// Opens the QR scanner in the native card for webshop account linking. Requires the <c>gg.stash.unity.codelink</c> package
         /// (check <see cref="IsScannerAvailable"/>); without it <paramref name="errorCallback"/> / <see cref="OnScannerError"/> receive
         /// <see cref="StashNativeScannerError.ScannerUnavailable"/> on the next frame and nothing is presented.
+        /// <paramref name="scannedCallback"/> receives the linking code, as <see cref="OnQrCodeScanned"/> does.
         /// Returns false, without touching the current session, if a card or scanner is already open.
         /// iOS needs Camera Usage Description in Player Settings. The scanner follows the game's orientation; <see cref="Dismiss"/> closes it.
         /// </summary>
@@ -765,7 +772,7 @@ namespace Stash.Native
                 if (config != null)
                     androidPluginInstance.Call("openScannerWithConfig", _generation,
                         config.headerText ?? "", config.calloutTitle ?? "", config.calloutSubtitle ?? "",
-                        config.cameraUnavailableText ?? "", config.connectedText ?? "", config.showCallout);
+                        config.cameraUnavailableText ?? "", config.connectedText ?? "", config.invalidCodeText ?? "", config.showCallout);
                 else
                     androidPluginInstance.Call("openScanner", _generation);
                 return true;
@@ -778,14 +785,14 @@ namespace Stash.Native
                 if (config != null)
                     _StashNativeBridgeOpenScanner(_generation, true,
                         config.headerText ?? "", config.calloutTitle ?? "", config.calloutSubtitle ?? "",
-                        config.cameraUnavailableText ?? "", config.connectedText ?? "", config.showCallout);
+                        config.cameraUnavailableText ?? "", config.connectedText ?? "", config.invalidCodeText ?? "", config.showCallout);
                 else
-                    _StashNativeBridgeOpenScanner(_generation, false, "", "", "", "", "", true);
+                    _StashNativeBridgeOpenScanner(_generation, false, "", "", "", "", "", "", true);
                 return true;
             }
             catch (Exception e) { HandleNativeException("OpenScanner", e); ClearScannerCallbacks(); return false; }
 #elif UNITY_EDITOR
-            return OpenEditorScannerWindow();
+            return OpenEditorScannerWindow(config?.invalidCodeText);
 #else
             StartCoroutine(ScannerUnavailableNextFrame(_generation));
             return true;
@@ -963,18 +970,18 @@ namespace Stash.Native
             }
         }
 
-        private bool OpenEditorScannerWindow()
+        private bool OpenEditorScannerWindow(string invalidCodeText)
         {
             try
             {
-                var openScanner = EditorWindowType()?.GetMethod("OpenScanner", Type.EmptyTypes);
+                var openScanner = EditorWindowType()?.GetMethod("OpenScanner", new[] { typeof(string) });
                 if (openScanner == null)
                 {
                     Debug.LogWarning("StashNative: Editor scanner simulation unavailable on this platform.");
                     StartCoroutine(ScannerUnavailableNextFrame(_generation));
                     return true;
                 }
-                openScanner.Invoke(null, null);
+                openScanner.Invoke(null, new object[] { invalidCodeText });
                 return true;
             }
             catch (Exception e)

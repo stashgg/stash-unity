@@ -195,7 +195,7 @@ void _StashNativeBridgeOpenBrowser(const char* url, int orientationPreference) {
 /** hasConfig == false opens with built-in copy. Empty strings keep the native default for that field. */
 void _StashNativeBridgeOpenScanner(int generation, bool hasConfig,
     const char* headerText, const char* calloutTitle, const char* calloutSubtitle,
-    const char* cameraUnavailableText, const char* connectedText, bool showCallout) {
+    const char* cameraUnavailableText, const char* connectedText, const char* invalidCodeText, bool showCallout) {
 #if STASHNATIVE_AVAILABLE
     StashNativeScannerConfig* config = nil;
     if (hasConfig) {
@@ -205,6 +205,7 @@ void _StashNativeBridgeOpenScanner(int generation, bool hasConfig,
         config.calloutSubtitle = NSStringFromNullableUTF8(calloutSubtitle);
         config.cameraUnavailableText = NSStringFromNullableUTF8(cameraUnavailableText);
         config.connectedText = NSStringFromNullableUTF8(connectedText);
+        config.invalidCodeText = NSStringFromNullableUTF8(invalidCodeText);
         config.showCallout = showCallout;
     }
     RunOnMain(^{

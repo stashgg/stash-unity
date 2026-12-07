@@ -258,7 +258,7 @@
       "depth": 0,
       "source": "embedded",
       "dependencies": {
-        "gg.stash.unity": "3.0.0"
+        "gg.stash.unity": "3.1.0"
       }
     },
     "com.unity.modules.accessibility": {

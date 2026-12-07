@@ -1,6 +1,6 @@
 # Stash for Unity - QR Code Linking
 
-Optional module for [Stash for Unity](https://github.com/stashgg/stash-unity). It bundles the native `StashNativeCodeLink` 3.0.0 binaries (Android AAR, iOS XCFramework) that enable `StashNative.Instance.OpenScanner(...)`.
+Optional module for [Stash for Unity](https://github.com/stashgg/stash-unity). It bundles the native `StashNativeCodeLink` 3.1.0 binaries (Android AAR, iOS XCFramework) that enable `StashNative.Instance.OpenScanner(...)`.
 
 Install it only if your game links webshop accounts by scanning the QR code shown in the Stash webshop. Without this package, `OpenScanner` presents nothing and `StashNative.Instance.OnScannerError` fires with `StashNativeScannerError.ScannerUnavailable`. The core package declares no camera permission.
 
@@ -56,4 +56,4 @@ config.headerText = "Scan the webshop code";
 StashNative.Instance.OpenScanner(config);
 ```
 
-See the [QR Code Linking guide](https://stashgg.github.io/stash-native/usage/codelink.html) for the account-linking flow.
+`OnQrCodeScanned` receives the linking code from a webshop QR code. Other QR codes keep the scanner open with "Not valid linking code" (`invalidCodeText` in the config), and no callback fires. See the [QR Code Linking guide](https://stashgg.github.io/stash-native/usage/codelink.html) for the account-linking flow and the [linking codes](https://stashgg.github.io/stash-native/usage/codelink.html#linking-codes) the scanner accepts.

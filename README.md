@@ -4,7 +4,7 @@
   <img src="https://github.com/stashgg/stash-native/raw/main/docs/assets/images/stash_unity_rounded.png" width="128" height="128" alt="Stash for Unity"/>
 </p>
 
-Unity wrapper for the [Stash Native SDK](https://stashgg.github.io/stash-native/) 3.0.0: Stash Pay checkout, pre-authenticated webshops and QR code account linking inside your Unity game on Android and iOS.
+Unity wrapper for the [Stash Native SDK](https://stashgg.github.io/stash-native/) 3.1.0: Stash Pay checkout, pre-authenticated webshops and QR code account linking inside your Unity game on Android and iOS.
 
 This README covers what is specific to Unity: installing the packages, the C# API, and Editor simulation. How the card, browser, scanner and callbacks behave is documented once, for every platform, in the native docs:
 
@@ -110,7 +110,7 @@ The C# API mirrors the native SDK, so the native docs describe each call, option
 
 - **Checkout card**: `OpenCard(url, ...)` with an optional `StashNativeCardConfig`. See [opening the card](https://stashgg.github.io/stash-native/usage/checkout-card.html#open-the-card), [configuration](https://stashgg.github.io/stash-native/usage/checkout-card.html#configuration), [portrait checkout](https://stashgg.github.io/stash-native/usage/checkout-card.html#forcing-portrait-card) and the Android [backdrop](https://stashgg.github.io/stash-native/usage/checkout-card.html#portrait-backdrop-android) (`SetBackdropBytes`).
 - **In-game browser**: `OpenBrowser`, `CloseBrowser`, `DismissBrowser`, and the Android keep-alive service (`SetKeepAliveEnabled`, `SetKeepAliveConfig`). See [opening the browser](https://stashgg.github.io/stash-native/usage/browser.html#open-the-browser), [handling results](https://stashgg.github.io/stash-native/usage/browser.html#handling-results) and [keep-alive](https://stashgg.github.io/stash-native/usage/browser.html#keep-alive-service-android).
-- **QR code linking**: `OpenScanner` with an optional `StashNativeScannerConfig`, and `IsScannerAvailable`. See [opening the scanner](https://stashgg.github.io/stash-native/usage/codelink.html#open-the-scanner), [configuration](https://stashgg.github.io/stash-native/usage/codelink.html#configuration) and [errors](https://stashgg.github.io/stash-native/usage/codelink.html#errors).
+- **QR code linking**: `OpenScanner` with an optional `StashNativeScannerConfig`, and `IsScannerAvailable`. The scan callback receives the linking code from a webshop QR code. See [opening the scanner](https://stashgg.github.io/stash-native/usage/codelink.html#open-the-scanner), [linking codes](https://stashgg.github.io/stash-native/usage/codelink.html#linking-codes), [configuration](https://stashgg.github.io/stash-native/usage/codelink.html#configuration) and [errors](https://stashgg.github.io/stash-native/usage/codelink.html#errors).
 - **Callbacks**: pass them to `OpenCard` / `OpenScanner`, or subscribe to the matching `On...` events (`OnPaymentSuccess`, `OnCardDismissed`, `OnBrowserDismissed`, ...). See [Callbacks](https://stashgg.github.io/stash-native/usage/callbacks.html#order-of-events).
 - **State and control**: `IsCurrentlyPresented`, `IsPurchaseProcessing`, `Dismiss`, `ResetPresentationState`, `SdkVersion`, `SetInspectableWebViewsEnabled`. See [checking state](https://stashgg.github.io/stash-native/usage/checkout-card.html#checking-state) and [WebView debugging](https://stashgg.github.io/stash-native/usage/checkout-card.html#webview-debugging).
 
@@ -124,7 +124,7 @@ Every member also has XML docs in `Runtime/StashNative.cs`, so your IDE shows th
 </div>
 </br>
 
-In Play mode, `OpenCard()` opens the checkout in a preview window (macOS and Windows) with buttons to trigger payment and dismiss callbacks; `autoClose` and `allowDismiss` behave as on device. `OpenScanner()` opens a text field standing in for the camera. `OpenBrowser()` opens the system browser.
+In Play mode, `OpenCard()` opens the checkout in a preview window (macOS and Windows) with buttons to trigger payment and dismiss callbacks; `autoClose` and `allowDismiss` behave as on device. `OpenScanner()` opens a text field standing in for the camera: paste a QR code's content and press Scan, and it delivers the linking code or shows the invalid code text the way the device scanner does. `OpenBrowser()` opens the system browser.
 
 ## Migrating from 2.x
 

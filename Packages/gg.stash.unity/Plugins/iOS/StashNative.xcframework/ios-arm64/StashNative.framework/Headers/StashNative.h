@@ -53,6 +53,8 @@ typedef NS_ENUM(NSInteger, StashNativeOrientationPreference) {
 @property (nonatomic, copy, nullable) NSString *cameraUnavailableText;
 /** Default: "Connected". */
 @property (nonatomic, copy, nullable) NSString *connectedText;
+/** Shown while a scanned QR code is not a webshop linking code. Default: "Not valid linking code". */
+@property (nonatomic, copy, nullable) NSString *invalidCodeText;
 /** Defaults to YES. NO removes the callout and gives its space to the scan frame. */
 @property (nonatomic) BOOL showCallout;
 @end
@@ -121,8 +123,10 @@ typedef NS_ENUM(NSInteger, StashNativeOrientationPreference) {
  */
 - (void)stashNativeDidDismissBrowser;
 
-/** The scanner returns the unmodified QR payload once, after the scanner card has closed.
- * No URL is opened and no payment callback or user-dismiss callback is emitted on success.
+/** The scanner returns the linking code from a webshop QR code once, after the scanner card has closed.
+ * It reads the code from the shop's linking page URL or from the game's deep link; other QR codes keep
+ * the scanner open and do not call this. No URL is opened and no payment callback or user-dismiss
+ * callback is emitted on success.
  */
 - (void)stashNativeDidScanQRCode:(NSString *)content
     NS_SWIFT_NAME(stashNativeDidScanQRCode(_:));
