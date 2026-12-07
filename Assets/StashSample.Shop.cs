@@ -266,7 +266,8 @@ public partial class StashSample
         float s = shopScale = Mathf.Clamp(cardW / ReferenceCardWidth, 0.5f, 2.5f);
 
         // Grid: exactly `columns` cards per row, centered in the scroll area.
-        shopGrid.style.width = columns * cardW + (columns - 1) * gap;
+        // One unit of slack so rounding never wraps the last card of a row onto the next line.
+        shopGrid.style.width = columns * cardW + (columns - 1) * gap + 1f;
         shopGrid.style.paddingLeft = shopGrid.style.paddingRight = 0;
         shopGrid.style.paddingTop = gap;
         shopGrid.style.paddingBottom = 48f * s; // clear the SDK footnote
@@ -287,7 +288,14 @@ public partial class StashSample
             card.style.paddingTop = 18f * s; card.style.paddingBottom = 16f * s;
             card.style.paddingLeft = card.style.paddingRight = 14f * s;
             var name = card.Q<Label>(className: "shop-card-name");
-            if (name != null) { name.style.fontSize = (name.text.Length > 14 ? 13f : 15f) * s; name.style.marginBottom = 6f * s; }
+            if (name != null)
+            {
+                // Long names ("Adventurer's Pouch") get a smaller size so they fit the card without an ellipsis.
+                int len = name.text.Length;
+                name.style.fontSize = (len > 16 ? 12f : len > 13 ? 13.5f : 15f) * s;
+                name.style.letterSpacing = len > 13 ? 0f : 0.3f;
+                name.style.marginBottom = 6f * s;
+            }
             var sub = card.Q<Label>(className: "shop-card-subhead");
             if (sub != null) sub.style.fontSize = 11f * s;
             var buy = card.Q<Button>(className: "shop-button");
