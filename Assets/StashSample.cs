@@ -295,7 +295,8 @@ public partial class StashSample : MonoBehaviour
         BuildShop();
 
         // Settings
-        Toggle("lock-landscape", UnityEngine.Screen.orientation == ScreenOrientation.LandscapeLeft, ApplyOrientationLock);
+        Toggle("lock-landscape", UnityEngine.Screen.orientation == ScreenOrientation.LandscapeLeft, on => ApplyOrientationLock(on ? ScreenOrientation.LandscapeLeft : ScreenOrientation.AutoRotation));
+        Toggle("lock-portrait", UnityEngine.Screen.orientation == ScreenOrientation.Portrait, on => ApplyOrientationLock(on ? ScreenOrientation.Portrait : ScreenOrientation.AutoRotation));
         root.Q<Label>("sdk-version").text = string.IsNullOrEmpty(StashNative.Instance.SdkVersion) ? "n/a in Editor" : StashNative.Instance.SdkVersion;
 
         // Card options
@@ -406,18 +407,20 @@ public partial class StashSample : MonoBehaviour
         chips.style.top = (UnityEngine.Screen.height - safe.yMax) / scale + (twoColumns ? 50f : 58f);
     }
 
-    private void ApplyOrientationLock(bool lockLandscape)
+    /// <summary>Locks the app to landscape or portrait, or lets it rotate (AutoRotation). The two lock toggles
+    /// are exclusive, so turning one on turns the other off.</summary>
+    private void ApplyOrientationLock(ScreenOrientation orientation)
     {
-        if (lockLandscape)
+        root.Q<Toggle>("lock-landscape").SetValueWithoutNotify(orientation == ScreenOrientation.LandscapeLeft);
+        root.Q<Toggle>("lock-portrait").SetValueWithoutNotify(orientation == ScreenOrientation.Portrait);
+        if (orientation != ScreenOrientation.AutoRotation)
         {
-            UnityEngine.Screen.orientation = ScreenOrientation.LandscapeLeft;
+            UnityEngine.Screen.orientation = orientation;
+            return;
         }
-        else
-        {
-            UnityEngine.Screen.orientation = ScreenOrientation.AutoRotation;
-            UnityEngine.Screen.autorotateToPortrait = UnityEngine.Screen.autorotateToPortraitUpsideDown = true;
-            UnityEngine.Screen.autorotateToLandscapeLeft = UnityEngine.Screen.autorotateToLandscapeRight = true;
-        }
+        UnityEngine.Screen.orientation = ScreenOrientation.AutoRotation;
+        UnityEngine.Screen.autorotateToPortrait = UnityEngine.Screen.autorotateToPortraitUpsideDown = true;
+        UnityEngine.Screen.autorotateToLandscapeLeft = UnityEngine.Screen.autorotateToLandscapeRight = true;
     }
 
     // Small binding helpers so the wiring above reads as a list of controls.

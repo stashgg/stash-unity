@@ -82,6 +82,7 @@
           <ui:Label text="OTHER" class="section-title" />
           <ui:VisualElement class="section">
             <ui:Toggle name="lock-landscape" label="Lock app to landscape" />
+            <ui:Toggle name="lock-portrait" label="Lock app to portrait" />
                 </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement class="block">
